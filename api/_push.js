@@ -5,7 +5,7 @@ import { getMessaging } from 'firebase-admin/messaging';
 
 // ── 바꾸기 쉬운 설정 ── (보내는 날짜와 시각은 vercel.json에 있다)
 const TITLE = '가계부';
-const TEXT = '아싸~ 오늘은 신나는 월급날💵';
+const TEXT = '아싸~ 오늘은 신나는 월급날💰';
 
 // 비밀 열쇠는 코드에 적지 않고 Vercel 설정(FIREBASE_SERVICE_ACCOUNT)에서 읽는다
 export function start() {
