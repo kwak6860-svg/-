@@ -3,6 +3,7 @@
   "type": "module",
   "dependencies": {
     "@vercel/schedules": "0.1.0",
-    "firebase-admin": "14.7.0"
+    "firebase-admin": "14.7.0",
+    "jose": "6.3.1"
   }
 }
