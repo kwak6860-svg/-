@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리 가계부</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#17150f);--ink:light-dark(#1c1a14,#f6f1e2);--sub:light-dark(#625d4e,#b9b29c);
+--line:light-dark(#e4dfd0,#3a3628);--soft:light-dark(#f6f3e9,#25221a);
+--top:light-dark(#ffd43b,#3d3208);--a:light-dark(#1d4ed8,#9db8ff);--b:light-dark(#c2255c,#ff9dbd);
+--btn:light-dark(#1c1a14,#ffd43b);--btnink:light-dark(#fff,#1c1a14);--bad:light-dark(#b42318,#ffa69c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;background:none}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+h1{font-size:22px;margin:0}
+h2{font-size:18px;margin:0 0 16px}
+
+/* 위쪽 띠 */
+header{background:var(--top);padding:14px 16px}
+.in{max-width:1080px;margin:auto}
+header .in{max-width:1048px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.who{display:flex;align-items:center;gap:8px;font-size:14px}
+.who button{text-decoration:underline;text-underline-offset:3px}
+
+/* 여러 개 중 하나 고르기 */
+.seg{display:flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{flex:1;padding:0 14px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+
+main{padding:20px 16px 110px;display:grid;gap:48px}
+form{display:grid;gap:18px}
+.lab{display:block;font-size:14px;color:var(--sub);margin-bottom:6px}
+.won{display:flex;align-items:baseline;gap:8px;border-bottom:3px solid var(--ink)}
+.won input{flex:1;width:100%;border:0;background:none;outline-offset:4px;font-size:44px;font-weight:700;text-align:right;padding:0;line-height:1.3}
+.won span{font-size:22px;font-weight:700}
+.quick,.chips{display:flex;flex-wrap:wrap;gap:8px}
+.quick{margin-top:10px;justify-content:flex-end}
+.quick button{padding:0 12px;background:var(--soft);border-radius:10px;font-size:15px}
+.chips button{padding:0 14px;border:1.5px solid var(--line);border-radius:22px}
+.chips button[aria-pressed=true]{background:var(--top);border-color:var(--ink);font-weight:700}
+.field{width:100%;height:48px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.err{color:var(--bad);margin:0;font-weight:500}
+.go{display:flex;gap:10px}
+.go button{height:54px;border-radius:12px;padding:0 20px}
+.main{flex:1;background:var(--btn);color:var(--btnink);font-weight:700;font-size:18px}
+#cancel{border:1.5px solid var(--line)}
+
+/* 내역 */
+.month{display:flex;align-items:center;justify-content:space-between}
+.month strong{font-size:24px}
+.month button{width:48px;font-size:26px}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0 16px;padding:14px 0;border-block:2px solid var(--ink)}
+.sum div{text-align:center}
+.sum span{display:block;font-size:14px;color:var(--sub)}
+.sum b{font-size:clamp(15px,4.4vw,20px)}
+.filters{display:grid;gap:10px}
+.day{display:flex;justify-content:space-between;margin:24px 0 0;padding-bottom:6px;font-size:14px;color:var(--sub);border-bottom:1px solid var(--line)}
+ul{list-style:none;margin:0;padding:0}
+li{padding:12px 0;border-bottom:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;gap:12px}
+.row b{overflow-wrap:anywhere;font-weight:500}
+.amt{white-space:nowrap;font-weight:700}
+.meta{font-size:14px;color:var(--sub);overflow-wrap:anywhere}
+.p0{color:var(--a);font-weight:700}.p1{color:var(--b);font-weight:700}
+.act{display:flex;gap:4px;margin:0 0 -8px -10px}
+.act button{padding:0 10px;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.act .del{color:var(--bad)}
+#gate{max-width:440px;margin:auto;padding:56px 20px;display:grid;gap:16px}
+#gate h2{font-size:26px;margin:0;line-height:1.3}
+#gate p{margin:0}
+#gate button{height:54px;border-radius:12px}
+#gate .plain{border:1.5px solid var(--line)}
+#gate form{gap:12px}
+.main:disabled{opacity:.55;cursor:default}
+.empty{text-align:center;padding:48px 0;color:var(--sub)}
+.toast button{text-decoration:underline;font-weight:700}
+
+nav{position:fixed;inset:auto 0 0;display:flex;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;height:60px;color:var(--sub)}
+nav button[aria-current=page]{color:var(--ink);font-weight:700;box-shadow:inset 0 4px var(--top)}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(72px + env(safe-area-inset-bottom,0px));max-width:440px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:4px 16px;border-radius:12px;background:var(--ink);color:var(--bg)}
+
+@media(max-width:859px){main:not([data-tab=list]) #list,main[data-tab=list] #write{display:none}}
+@media(min-width:860px){main{grid-template-columns:400px minmax(0,1fr);align-items:start;gap:64px;padding-top:32px}nav{display:none}.toast{bottom:24px}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>우리 가계부</h1>
+  <div class="who" id="who" hidden><b id="myName"></b><button id="logout">로그아웃</button></div>
+</div></header>
+
+<section id="gate" aria-live="polite"><p>불러오는 중입니다…</p></section>
+
+<main class="in" data-tab="write" hidden>
+  <section id="write" aria-labelledby="formTitle">
+    <h2 id="formTitle">새 내역</h2>
+    <form id="form" novalidate>
+      <div class="seg" id="type"></div>
+      <div>
+        <label class="lab" for="amount">금액</label>
+        <div class="won"><input id="amount" inputmode="numeric" autocomplete="off" placeholder="0"><span>원</span></div>
+        <div class="quick" id="quick"></div>
+      </div>
+      <div><span class="lab">분류</span><div class="chips" id="cat"></div></div>
+      <div><label class="lab" for="item">항목 (비우면 분류 이름으로 저장)</label><input class="field" id="item" maxlength="40" autocomplete="off" placeholder="예: 저녁 장보기"></div>
+      <div class="two">
+        <div><label class="lab" for="date">날짜</label><input class="field" id="date" type="date"></div>
+        <div><span class="lab">공동 / 개인</span><div class="seg" id="scope"></div></div>
+      </div>
+      <div><label class="lab" for="memo">메모 (선택)</label><input class="field" id="memo" maxlength="100" autocomplete="off"></div>
+      <p class="err" id="err" role="alert" hidden></p>
+      <div class="go"><button type="button" id="cancel" hidden>취소</button><button class="main" id="save">저장</button></div>
+    </form>
+  </section>
+
+  <section id="list" aria-label="월별 내역">
+    <div class="month"><button id="prev" aria-label="이전 달">‹</button><strong id="monthName"></strong><button id="next" aria-label="다음 달">›</button></div>
+    <div class="sum" id="sum"></div>
+    <div class="filters">
+      <div class="seg" id="fWho"></div>
+      <div class="two">
+        <select class="field" id="fScope" aria-label="공동 개인 고르기"><option value="">공동+개인</option><option>공동</option><option>개인</option></select>
+        <select class="field" id="fCat" aria-label="분류 고르기"></select>
+      </div>
+    </div>
+    <p class="err" id="storeErr" role="alert" hidden>내역을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.</p>
+    <div id="days"></div>
+  </section>
+</main>
+
+<nav hidden><button data-tab="write">입력</button><button data-tab="list">내역</button></nav>
+<div class="toast" id="toast" role="status" hidden><span></span><button hidden>되돌리기</button></div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, query, where } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+
+// ── 바꾸기 쉬운 설정 ──────────────────────────
+const CATS = {
+  지출: ['식비', '장보기', '카페·간식', '교통', '주거·공과금', '생활용품', '의료·건강', '문화·여가', '경조사', '기타'],
+  수입: ['월급', '부수입', '용돈', '기타']
+};
+// Firebase 연결 주소. 공개되어도 되는 값이고, 내역은 보안 규칙이 지킨다.
+const app = initializeApp({
+  apiKey: 'AIzaSyCDrtB0y6eZmDiIzXtKkFI0WzcETSsCGVQ',
+  authDomain: 'something-6c4a2.firebaseapp.com',
+  projectId: 'something-6c4a2',
+  storageBucket: 'something-6c4a2.firebasestorage.app',
+  messagingSenderId: '1048351452254',
+  appId: '1:1048351452254:web:dd8b1b36555a4a7ffdd8cf'
+});
+const auth = getAuth(app), db = getFirestore(app);
+
+// ── 작은 도구들 ──────────────────────────────
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const won = n => n.toLocaleString('ko-KR');
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => ymd(new Date());
+
+// ── 지금 화면의 상태 ──────────────────────────
+// id는 저장할 문서 이름. 미리 정해 두면 다시 눌러도 같은 내역이 두 번 저장되지 않는다.
+const blank = () => ({ id: doc(collection(db, 'entries')).id, editing: false, at: 0, type: '지출', amount: '', cat: '', item: '', date: today(), dateTouched: false, scope: '공동', memo: '' });
+let me = null, members = {}, rows = null, tab = 'write', month = today().slice(0, 7), f = blank(), busy = false;
+const filter = { who: '', scope: '', cat: '' };
+
+// ── 로그인 화면 ───────────────────────────────
+let stopMembers, stopRows;
+function gate(html) {
+  $('gate').innerHTML = html; $('gate').hidden = false;
+  document.querySelector('main').hidden = document.querySelector('nav').hidden = true;
+}
+function showLogin(problem = '') {
+  const inApp = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV/i.test(navigator.userAgent);
+  gate(`<h2>둘이 함께 쓰는 가계부</h2><p>허용된 구글 계정으로만 볼 수 있습니다.</p>
+    ${inApp ? '<p class="err">지금 열린 앱 안에서는 구글 로그인이 막힐 수 있습니다. 메뉴에서 "다른 브라우저로 열기"를 눌러 크롬이나 사파리로 열어 주세요.</p>' : ''}
+    <button class="main" id="login">구글로 로그인</button><p class="err" role="alert">${esc(problem)}</p>`);
+  $('login').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => {
+    if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return;
+    showLogin({
+      'auth/popup-blocked': '로그인 창이 막혔습니다. 팝업을 허용하고 다시 눌러 주세요.',
+      'auth/unauthorized-domain': '이 주소가 Firebase의 승인된 도메인에 없습니다.',
+      'auth/operation-not-allowed': 'Firebase에서 구글 로그인이 아직 켜지지 않았습니다.',
+      'auth/network-request-failed': '인터넷 연결을 확인해 주세요.'
+    }[e.code] || `로그인하지 못했습니다. (${e.code})`);
+  });
+}
+function showProblem(e) {
+  const denied = e.code === 'permission-denied';
+  gate(`<h2>${denied ? '볼 수 없는 계정입니다' : '연결하지 못했습니다'}</h2>
+    <p>${denied ? `${esc(me?.email || '')} 계정은 이 가계부에 허용되지 않았습니다.` : `잠시 뒤 새로고침해 주세요. (${esc(e.code || e.message)})`}</p>
+    <button class="plain" id="out">다른 계정으로 로그인</button>`);
+  $('out').onclick = () => signOut(auth);
+}
+function askName() {
+  gate(`<h2>가계부에 표시할 이름을 정해 주세요</h2><form id="nameForm"><label class="lab" for="name">이름이나 별명 (10자까지)</label>
+    <input class="field" id="name" maxlength="10" autocomplete="off"><button class="main">시작하기</button><p class="err" role="alert"></p></form>`);
+  $('nameForm').onsubmit = async e => {
+    e.preventDefault();
+    const name = $('name').value.trim(); if (!name) return $('name').focus();
+    try { await setDoc(doc(db, 'members', me.uid), { name }); }
+    catch (x) { document.querySelector('#nameForm .err').textContent = `저장하지 못했습니다. (${x.code})`; }
+  };
+}
+onAuthStateChanged(auth, user => {
+  stopMembers?.(); stopRows?.(); stopMembers = stopRows = null;
+  me = user; members = {}; rows = null; f = blank(); fail('');
+  filter.who = filter.scope = filter.cat = '';
+  $('who').hidden = !user;
+  $('myName').textContent = '';
+  if (!user) return showLogin();
+  gate('<p>불러오는 중입니다…</p>');
+  stopMembers = onSnapshot(collection(db, 'members'), snap => {
+    members = Object.fromEntries(snap.docs.map(d => [d.id, d.data().name]));
+    if (!members[me.uid]) { if (!snap.metadata.fromCache) askName(); return; }
+    $('myName').textContent = members[me.uid];
+    if (!stopRows) { $('gate').hidden = true; document.querySelector('main').hidden = document.querySelector('nav').hidden = false; listen(); draw(); }
+    else drawList();
+  }, showProblem);
+});
+$('logout').onclick = () => signOut(auth);
+
+// ── 내역 불러오기: 보고 있는 달만, 상대가 쓰면 바로 바뀐다 ──
+function listen() {
+  stopRows?.(); rows = null; $('storeErr').hidden = true; drawList();
+  stopRows = onSnapshot(query(collection(db, 'entries'), where('date', '>=', month + '-01'), where('date', '<=', month + '-31')),
+    snap => { rows = snap.docs.map(d => ({ ...d.data(), id: d.id })); $('storeErr').hidden = true; drawList(); },
+    () => { rows = []; $('storeErr').hidden = false; drawList(); });
+}
+// 서버에 저장될 때까지 기다린다. 10초가 넘으면 알려 준다.
+function send(job) {
+  if (!navigator.onLine) return Promise.reject({ code: 'offline' });
+  return Promise.race([job(), new Promise((_, no) => setTimeout(() => no({ code: 'timeout' }), 10000))]);
+}
+const why = e => ({
+  offline: '인터넷에 연결되어 있지 않습니다. 연결한 뒤 다시 눌러 주세요.',
+  timeout: '응답이 늦습니다. 내역에 보이는지 확인한 뒤 다시 눌러 주세요.',
+  'permission-denied': '보안 규칙이 막았습니다. 내가 쓴 내역만 바꿀 수 있습니다.'
+}[e.code] || `처리하지 못했습니다. (${e.code || e.message})`);
+
+// ── 그리기 ───────────────────────────────────
+const picks = (id, options, now) => {
+  const old = document.activeElement?.closest?.('#' + id) && document.activeElement.dataset.v;
+  $(id).innerHTML = options.map(([v, t]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${v === now}">${esc(t)}</button>`).join('');
+  if (old != null) [...$(id).children].find(b => b.dataset.v === old)?.focus();
+};
+const same = a => a.map(x => [x, x]);
+const uids = () => Object.keys(members).sort();
+
+function drawForm() {
+  picks('type', same(['지출', '수입']), f.type);
+  picks('cat', same(CATS[f.type]), f.cat);
+  picks('scope', same(['공동', '개인']), f.scope);
+  $('amount').value = f.amount ? won(+f.amount) : '';
+  for (const k of ['item', 'date', 'memo']) if ($(k).value !== f[k]) $(k).value = f[k];
+  $('formTitle').textContent = f.editing ? '내역 고치기' : '새 내역';
+  $('save').textContent = busy ? '저장하는 중…' : f.editing ? '고친 내용 저장' : '저장';
+  $('save').disabled = busy;
+  $('cancel').hidden = !f.editing;
+}
+function drawList() {
+  const [y, m] = month.split('-');
+  $('monthName').textContent = `${y}년 ${+m}월`;
+  picks('fWho', [['', '모두'], ...uids().map(u => [u, members[u]])], filter.who);
+  const all = [...new Set([...CATS.지출, ...CATS.수입])];
+  $('fCat').innerHTML = '<option value="">모든 분류</option>' + all.map(c => `<option>${esc(c)}</option>`).join('');
+  $('fCat').value = filter.cat; $('fScope').value = filter.scope;
+
+  const show = (rows || []).filter(r => (!filter.who || r.uid === filter.who) && (!filter.scope || r.scope === filter.scope) && (!filter.cat || r.cat === filter.cat))
+    .sort((a, b) => b.date.localeCompare(a.date) || b.at - a.at);
+  const total = (list, t) => list.reduce((s, r) => s + (r.type === t ? r.amount : 0), 0);
+  const inc = total(show, '수입'), exp = total(show, '지출');
+  $('sum').innerHTML = [['수입', inc], ['지출', exp], ['남은 돈', inc - exp]].map(([t, n]) => `<div><span>${t}</span><b>${rows ? won(n) : '…'}</b></div>`).join('');
+
+  if (!show.length) {
+    $('days').innerHTML = $('storeErr').hidden ? `<p class="empty">${!rows ? '불러오는 중입니다…' : rows.length ? '고른 조건에 맞는 내역이 없습니다.' : '이 달에는 아직 내역이 없습니다.'}</p>` : '';
+    return;
+  }
+  const days = {};
+  for (const r of show) (days[r.date] ||= []).push(r);
+  $('days').innerHTML = Object.entries(days).map(([d, list]) => {
+    const [yy, mm, dd] = d.split('-').map(Number);
+    const week = '일월화수목금토'[new Date(yy, mm - 1, dd).getDay()];
+    return `<div class="day"><span>${mm}월 ${dd}일 (${week})</span><span>지출 ${won(total(list, '지출'))}원</span></div><ul>` + list.map(r => `
+      <li><div class="row"><b>${esc(r.item || r.cat)}</b><span class="amt">${r.type === '수입' ? '+' : '−'}${won(r.amount)}원</span></div>
+      <div class="meta"><span class="p${uids().indexOf(r.uid) ? 1 : 0}">${esc(members[r.uid] || '이름 없음')}</span> · ${esc(r.cat)} · ${esc(r.scope)}${r.memo ? ' · ' + esc(r.memo) : ''}</div>
+      ${r.uid === me.uid ? `<div class="act"><button data-edit="${esc(r.id)}">수정</button><button class="del" data-del="${esc(r.id)}">삭제</button></div>` : ''}</li>`).join('') + '</ul>';
+  }).join('');
+}
+function drawTab() {
+  document.querySelector('main').dataset.tab = tab;
+  document.querySelectorAll('nav button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+}
+function draw() { drawForm(); drawList(); drawTab(); }
+function go(t) { tab = t; drawTab(); scrollTo(0, 0); }
+
+let timer;
+function toast(text, undo) {
+  const [s, b] = $('toast').children;
+  s.textContent = text; b.hidden = !undo;
+  b.onclick = () => { $('toast').hidden = true; undo(); };
+  $('toast').hidden = false;
+  clearTimeout(timer); timer = setTimeout(() => $('toast').hidden = true, undo ? 6000 : 3500);
+}
+function fail(text) { $('err').textContent = text; $('err').hidden = !text; }
+
+// ── 누르기와 입력 ─────────────────────────────
+const onPick = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (b) fn(b.dataset.v); });
+onPick('type', v => { if (f.type !== v) { f.type = v; f.cat = ''; } drawForm(); });
+onPick('cat', v => { f.cat = v; drawForm(); });
+onPick('scope', v => { f.scope = v; drawForm(); });
+onPick('fWho', v => { filter.who = v; drawList(); });
+$('fScope').onchange = e => { filter.scope = e.target.value; drawList(); };
+$('fCat').onchange = e => { filter.cat = e.target.value; drawList(); };
+
+$('quick').innerHTML = [[1000, '+1천'], [10000, '+1만'], [50000, '+5만'], [0, '지우기']].map(([n, t]) => `<button type="button" data-v="${n}">${t}</button>`).join('');
+onPick('quick', v => { f.amount = +v ? String(Math.min(999999999, +f.amount + +v)) : ''; drawForm(); });
+$('amount').addEventListener('input', e => {
+  const el = e.target, after = el.value.slice(el.selectionStart).replace(/\D/g, '').length;
+  f.amount = el.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 9);
+  el.value = f.amount ? won(+f.amount) : '';
+  let p = el.value.length, n = after;
+  while (n > 0 && p > 0) if (/\d/.test(el.value[--p])) n--;
+  el.setSelectionRange(p, p);
+});
+for (const k of ['item', 'date', 'memo']) $(k).addEventListener('input', e => { f[k] = e.target.value; if (k === 'date') f.dateTouched = true; });
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (busy) return;
+  if (!f.editing && !f.dateTouched) f.date = today();
+  if (!+f.amount) { fail('금액을 입력해 주세요.'); $('amount').focus(); return; }
+  if (!f.cat) { fail('분류를 골라 주세요.'); return; }
+  if (!/^\d{4}-\d\d-\d\d$/.test(f.date)) { fail('날짜를 골라 주세요.'); $('date').focus(); return; }
+  fail('');
+  const { id, editing } = f, uid = me.uid;
+  const data = { uid, type: f.type, amount: +f.amount, cat: f.cat, item: f.item.trim(), date: f.date, scope: f.scope, memo: f.memo.trim(), at: f.at ||= Date.now() };
+  busy = true; drawForm();
+  try { await send(() => setDoc(doc(db, 'entries', id), data)); }
+  catch (x) { busy = false; drawForm(); fail(why(x)); return; }
+  busy = false;
+  if (me?.uid !== uid) return;
+  f = blank(); drawForm();
+  if (month !== data.date.slice(0, 7)) { month = data.date.slice(0, 7); listen(); }
+  toast(editing ? '고쳤습니다.' : `${won(data.amount)}원을 저장했습니다.`);
+  if (editing) go('list'); else document.activeElement.blur();
+});
+$('cancel').onclick = () => { if (busy) return; f = blank(); fail(''); drawForm(); go('list'); };
+
+const move = n => { const [y, m] = month.split('-').map(Number); month = ymd(new Date(y, m - 1 + n, 1)).slice(0, 7); listen(); };
+$('prev').onclick = () => move(-1);
+$('next').onclick = () => move(1);
+$('days').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || busy) return;
+  const r = rows.find(r => r.id === (b.dataset.edit || b.dataset.del));
+  if (!r || r.uid !== me.uid) return;
+  if (b.dataset.edit) { f = { ...blank(), ...r, amount: String(r.amount), editing: true, dateTouched: true }; fail(''); drawForm(); go('write'); return; }
+  const { id, ...data } = r;
+  try {
+    await send(() => deleteDoc(doc(db, 'entries', id)));
+    if (f.id === id) { f = blank(); drawForm(); }
+    toast('삭제했습니다.', () => send(() => setDoc(doc(db, 'entries', id), data)).catch(x => toast(why(x))));
+  } catch (x) { toast(why(x)); }
+});
+document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.tab); };
+</script>
+<noscript>이 앱은 자바스크립트를 켜야 쓸 수 있습니다.</noscript>
+</body>
+</html>
