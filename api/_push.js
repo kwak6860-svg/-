@@ -3,7 +3,7 @@ import { cert, getApps, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
 
-// ── 바꾸기 쉬운 설정 ── (보내는 날짜와 시각은 vercel.json에 있다)
+// ── 바꾸기 쉬운 설정 ── (보내는 날짜는 _payday.js, 시각은 vercel.json에 있다)
 const TITLE = '가계부';
 const TEXT = '아싸~ 오늘은 신나는 월급날💰';
 

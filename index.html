@@ -328,7 +328,7 @@ function drawAlarm() {
   const on = alarmIsOn(), blocked = canAlarm && Notification.permission === 'denied';
   $('alarmText').textContent = !canAlarm ? '아이폰은 홈 화면에 추가한 가계부 앱에서만 알림을 켤 수 있습니다.'
     : blocked ? '이 기기에서 알림이 막혀 있습니다. 기기 설정의 알림에서 가계부를 허용해 주세요.'
-    : on ? '이 기기에서 켜져 있습니다. 매달 17일 아침 8시쯤 알려 드립니다.' : '켜면 매달 17일 아침 8시쯤 이 기기로 알려 드립니다.';
+    : on ? '이 기기에서 켜져 있습니다. 매달 17일 아침 8시쯤 알려 드립니다. 쉬는 날이면 직전 평일에 옵니다.' : '켜면 매달 17일 아침 8시쯤 이 기기로 알려 드립니다. 쉬는 날이면 직전 평일에 옵니다.';
   $('alarmOn').hidden = !canAlarm || blocked; $('alarmTest').hidden = !on;
   $('alarmOn').textContent = alarmBusy ? '잠시만요…' : on ? '알림 끄기' : '알림 켜기';
   $('alarmOn').disabled = $('alarmTest').disabled = alarmBusy;
