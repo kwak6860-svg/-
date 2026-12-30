@@ -17,6 +17,7 @@
 --line:light-dark(#e4dfd0,#3a3628);--soft:light-dark(#f6f3e9,#25221a);
 --top:light-dark(#ffd43b,#3d3208);--a:light-dark(#1d4ed8,#9db8ff);--b:light-dark(#c2255c,#ff9dbd);
 --key:light-dark(#ffe27a,#7d6512);--keylight:light-dark(#fff6d1,#a18625);--keyside:light-dark(#a87b00,#231c04);--keydown:light-dark(#eb9f00,#c78a00);
+--cap:light-dark(#fffdf6,#48422f);--caplight:light-dark(#fff,#655e45);--capside:light-dark(#cfc7ae,#2b2619);
 --bar:light-dark(#b07d00,#ffd43b);--btn:light-dark(#1c1a14,#ffd43b);--btnink:light-dark(#fff,#1c1a14);--bad:light-dark(#b42318,#ffa69c)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -57,9 +58,25 @@ form{display:grid;gap:18px}
 .quick,.chips{display:flex;flex-wrap:wrap;gap:8px}
 .quick{margin-top:10px;justify-content:flex-end}
 .quick button{padding:0 12px;background:var(--soft);border-radius:10px;font-size:15px}
-.chips button{padding:0 14px;border:1.5px solid var(--line);border-radius:22px}
-.chips button[aria-pressed=true]{background:var(--top);border-color:var(--ink);font-weight:700}
+/* 분류, 공동/개인: 두께가 있는 버튼. 고른 것은 눌린 채 진한 노란색 */
+.chips{gap:10px 8px}
+.keys{display:flex;gap:8px}
+.keys button{flex:1;padding:0 6px;white-space:nowrap}
+.chips button{padding:0 14px}
+.chips button,.keys button{margin-bottom:4px;border-radius:12px;background:var(--cap);-webkit-user-select:none;user-select:none;
+  box-shadow:inset 0 0 0 1px var(--line),inset 0 2px 0 var(--caplight),0 4px 0 var(--capside),0 6px 7px #0002;transition:transform .2s cubic-bezier(.2,.8,.3,1),box-shadow .2s cubic-bezier(.2,.8,.3,1),background .2s ease-out}
+.chips button:active,.keys button:active{transition-duration:.09s;transform:translateY(3px);box-shadow:inset 0 0 0 1px var(--line),0 1px 0 var(--capside)}
+.chips button[aria-pressed=true],.keys button[aria-pressed=true]{background:var(--keydown);color:#1c1a14;font-weight:700;transform:translateY(4px);box-shadow:inset 0 3px 4px #0004,0 0 0 var(--capside)}
+@media(prefers-reduced-motion:reduce){.chips button,.keys button{transition:none}}
 .field{width:100%;height:48px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+/* 아이폰은 날짜 칸을 제멋대로 넓혀 옆 칸과 겹치므로, 기본 모양을 끄고 칸 너비를 지키게 한다 */
+#date{-webkit-appearance:none;appearance:none;vertical-align:top;min-width:0;max-width:100%}
+#date::-webkit-date-and-time-value{margin:0;text-align:left;min-height:1.2em;color:transparent}
+/* 날짜 글자는 기기 언어마다 순서가 달라서, 원래 글자를 감추고 2026.12.31처럼 직접 보여 준다 */
+.date{position:relative}
+#date{color:transparent}
+#dateText{position:absolute;inset:0 auto 0 13.5px;display:flex;align-items:center;pointer-events:none;font-variant-numeric:tabular-nums}
+@media(hover:hover) and (pointer:fine){#date:focus{color:inherit}#date:focus+#dateText{display:none}} /* PC에서 자판으로 고칠 때 */
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .err{color:var(--bad);margin:0;font-weight:500}
 .go{display:flex;gap:10px}
@@ -148,8 +165,8 @@ nav button[aria-current=page]{color:var(--ink);font-weight:700;box-shadow:inset 
       <div><span class="lab">분류</span><div class="chips" id="cat"></div></div>
       <div><label class="lab" for="item">항목 (비우면 분류 이름으로 저장)</label><input class="field" id="item" maxlength="40" autocomplete="off" placeholder="예: 저녁 장보기"></div>
       <div class="two">
-        <div><label class="lab" for="date">날짜</label><input class="field" id="date" type="date"></div>
-        <div><span class="lab">공동 / 개인</span><div class="seg" id="scope"></div></div>
+        <div><label class="lab" for="date">날짜</label><div class="date"><input class="field" id="date" type="date"><span id="dateText" aria-hidden="true"></span></div></div>
+        <div><span class="lab">공동 / 개인</span><div class="keys" id="scope"></div></div>
       </div>
       <div><label class="lab" for="memo">메모 (선택)</label><input class="field" id="memo" maxlength="100" autocomplete="off"></div>
       <p class="err" id="err" role="alert" hidden></p>
@@ -370,6 +387,11 @@ $('alarmTest').onclick = () => alarmJob(async () => {
 
 // ── 그리기 ───────────────────────────────────
 const picks = (id, options, now) => {
+  // 버튼이 그대로면 고른 표시만 바꿔서, 눌리고 올라오는 움직임이 이어지게 한다
+  const kids = [...$(id).children];
+  if (kids.length === options.length && options.every(([v, t], i) => kids[i].dataset.v === String(v) && kids[i].textContent === t)) {
+    kids.forEach(b => b.setAttribute('aria-pressed', b.dataset.v === now)); return;
+  }
   const old = document.activeElement?.closest?.('#' + id) && document.activeElement.dataset.v;
   $(id).innerHTML = options.map(([v, t]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${v === now}">${esc(t)}</button>`).join('');
   if (old != null) [...$(id).children].find(b => b.dataset.v === old)?.focus();
@@ -384,11 +406,13 @@ function drawForm() {
   picks('scope', same(['공동', '개인']), f.scope);
   $('amount').value = f.amount ? won(+f.amount) : '';
   for (const k of ['item', 'date', 'memo']) if ($(k).value !== f[k]) $(k).value = f[k];
+  drawDate();
   $('formTitle').textContent = f.editing ? '내역 고치기' : '새 내역';
   $('save').textContent = busy ? '저장하는 중…' : f.editing ? '고친 내용 저장' : '저장';
   $('save').disabled = busy;
   $('cancel').hidden = !f.editing;
 }
+const drawDate = () => $('dateText').textContent = f.date ? f.date.replaceAll('-', '.') : '날짜 고르기';
 const total = (list, t) => list.reduce((s, r) => s + (r.type === t ? r.amount : 0), 0);
 function drawList() {
   const [y, m] = month.split('-');
@@ -496,6 +520,7 @@ const onPick = (id, fn) => $(id).addEventListener('click', e => { const b = e.ta
 onPick('type', v => { if (f.type !== v) { f.type = v; f.cat = ''; } drawForm(); });
 onPick('cat', v => { f.cat = v; drawForm(); });
 onPick('scope', v => { f.scope = v; drawForm(); });
+document.addEventListener('touchstart', () => {}, { passive: true }); // 아이폰에서 누르는 순간의 모양이 보이게 한다
 // 손가락이 닿는 순간 눌리고, 떼면 천천히 올라온다
 $('tWho').addEventListener('pointerdown', () => $('tWho').classList.add('down'));
 for (const t of ['pointerup', 'pointercancel', 'pointerleave']) $('tWho').addEventListener(t, () => $('tWho').classList.remove('down'));
@@ -539,7 +564,7 @@ $('amount').addEventListener('input', e => {
   while (n > 0 && p > 0) if (/\d/.test(el.value[--p])) n--;
   el.setSelectionRange(p, p);
 });
-for (const k of ['item', 'date', 'memo']) $(k).addEventListener('input', e => { f[k] = e.target.value; if (k === 'date') f.dateTouched = true; });
+for (const k of ['item', 'date', 'memo']) $(k).addEventListener('input', e => { f[k] = e.target.value; if (k === 'date') { f.dateTouched = true; drawDate(); } });
 
 $('form').addEventListener('submit', async e => {
   e.preventDefault();
@@ -578,7 +603,7 @@ $('days').addEventListener('click', async e => {
 });
 // 설치한 앱은 며칠씩 열려 있으므로, 다시 볼 때 날짜를 오늘로 맞춘다
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && !busy && !f.editing && !f.dateTouched && f.date !== today()) { f.date = today(); $('date').value = f.date; }
+  if (!document.hidden && !busy && !f.editing && !f.dateTouched && f.date !== today()) { f.date = today(); $('date').value = f.date; drawDate(); }
 });
 document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.tab); };
 </script>
