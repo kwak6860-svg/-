@@ -1,4 +1,4 @@
-// 매달 17일 저녁 8시(한국 시간)에 Vercel이 실행한다. 밖에서는 부를 수 없다.
+// 매달 17일 아침 8시(한국 시간)에 Vercel이 실행한다. 밖에서는 부를 수 없다.
 import { handleSchedule } from '@vercel/schedules';
 import { push } from './_push.js';
 
