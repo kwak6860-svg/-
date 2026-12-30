@@ -10,7 +10,8 @@
 --bg:light-dark(#fff,#17150f);--ink:light-dark(#1c1a14,#f6f1e2);--sub:light-dark(#625d4e,#b9b29c);
 --line:light-dark(#e4dfd0,#3a3628);--soft:light-dark(#f6f3e9,#25221a);
 --top:light-dark(#ffd43b,#3d3208);--a:light-dark(#1d4ed8,#9db8ff);--b:light-dark(#c2255c,#ff9dbd);
---btn:light-dark(#1c1a14,#ffd43b);--btnink:light-dark(#fff,#1c1a14);--bad:light-dark(#b42318,#ffa69c)}
+--key:light-dark(#ffe27a,#7d6512);--keylight:light-dark(#fff6d1,#a18625);--keyside:light-dark(#a87b00,#231c04);--keydown:light-dark(#eb9f00,#c78a00);
+--bar:light-dark(#b07d00,#ffd43b);--btn:light-dark(#1c1a14,#ffd43b);--btnink:light-dark(#fff,#1c1a14);--bad:light-dark(#b42318,#ffa69c)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -27,7 +28,12 @@ header{background:var(--top);padding:14px 16px}
 .in{max-width:1080px;margin:auto}
 header .in{max-width:1048px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
 .who{display:flex;align-items:center;gap:8px;font-size:14px}
-.who button{text-decoration:underline;text-underline-offset:3px}
+#logout{padding:0;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+/* 사람 바꾸기: 두께가 있는 버튼, 누르면 내려가며 진한 노란색 */
+#tWho{min-width:5.5em;max-width:8em;min-height:38px;margin-bottom:4px;padding:0 12px;border-radius:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:700;
+  background:var(--key);color:var(--ink);box-shadow:inset 0 2px 0 var(--keylight),0 4px 0 var(--keyside),0 6px 8px #0004;transition:transform .08s,box-shadow .08s,background .08s}
+#tWho:active,#tWho.down{background:var(--keydown);transform:translateY(4px);box-shadow:inset 0 2px 3px #0003,0 0 0 var(--keyside)}
+@media(prefers-reduced-motion:reduce){#tWho{transition:none}}
 
 /* 여러 개 중 하나 고르기 */
 .seg{display:flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden}
@@ -83,19 +89,33 @@ li{padding:12px 0;border-bottom:1px solid var(--line)}
 .empty{text-align:center;padding:48px 0;color:var(--sub)}
 .toast button{text-decoration:underline;font-weight:700}
 
+/* 요약 */
+#total h3{font-size:16px;margin:32px 0 4px}
+#total .seg{margin-top:12px}
+.big{margin:20px 0 0;font-size:clamp(32px,10vw,44px);font-weight:700;line-height:1.15}
+.big+p{margin:4px 0 0;color:var(--sub)}
+.bar{display:block;width:100%;padding:10px 0;text-align:left}
+.bar .row span:last-child{white-space:nowrap}
+.bar i{display:block;height:10px;margin-top:6px;border-radius:0 4px 4px 0;background:var(--bar);min-width:2px}
+.bar small{font-size:14px;color:var(--sub)}
+#tHint{margin:8px 0 0}
+.link{margin-top:24px;padding:0;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.person{padding:12px 0;border-bottom:1px solid var(--line)}
+
 nav{position:fixed;inset:auto 0 0;display:flex;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav button{flex:1;height:60px;color:var(--sub)}
 nav button[aria-current=page]{color:var(--ink);font-weight:700;box-shadow:inset 0 4px var(--top)}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(72px + env(safe-area-inset-bottom,0px));max-width:440px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:4px 16px;border-radius:12px;background:var(--ink);color:var(--bg)}
 
-@media(max-width:859px){main:not([data-tab=list]) #list,main[data-tab=list] #write{display:none}}
-@media(min-width:860px){main{grid-template-columns:400px minmax(0,1fr);align-items:start;gap:64px;padding-top:32px}nav{display:none}.toast{bottom:24px}}
+@media(max-width:480px){h1{font-size:20px;white-space:nowrap}header .in{gap:8px}}
+@media(max-width:859px){main:not([data-tab=write]) #write,body[data-tab=write] #tWho,main:not([data-tab=list]) #list,main:not([data-tab=total]) #total{display:none}}
+@media(min-width:860px){main{grid-template-columns:400px minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start;gap:48px 64px;padding-top:32px}#list{grid-column:2;grid-row:1/span 2}#total{grid-column:1}nav{display:none}.toast{bottom:24px}}
 </style>
 </head>
 <body>
 <header><div class="in">
   <h1>우리 가계부</h1>
-  <div class="who" id="who" hidden><b id="myName"></b><button id="logout">로그아웃</button></div>
+  <div class="who" id="who" hidden><button id="tWho"></button><button id="logout">로그아웃</button></div>
 </div></header>
 
 <section id="gate" aria-live="polite"><p>불러오는 중입니다…</p></section>
@@ -123,10 +143,9 @@ nav button[aria-current=page]{color:var(--ink);font-weight:700;box-shadow:inset 
   </section>
 
   <section id="list" aria-label="월별 내역">
-    <div class="month"><button id="prev" aria-label="이전 달">‹</button><strong id="monthName"></strong><button id="next" aria-label="다음 달">›</button></div>
+    <div class="month"><button data-move="-1" aria-label="이전 달">‹</button><strong class="monthName"></strong><button data-move="1" aria-label="다음 달">›</button></div>
     <div class="sum" id="sum"></div>
     <div class="filters">
-      <div class="seg" id="fWho"></div>
       <div class="two">
         <select class="field" id="fScope" aria-label="공동 개인 고르기"><option value="">공동+개인</option><option>공동</option><option>개인</option></select>
         <select class="field" id="fCat" aria-label="분류 고르기"></select>
@@ -135,9 +154,17 @@ nav button[aria-current=page]{color:var(--ink);font-weight:700;box-shadow:inset 
     <p class="err" id="storeErr" role="alert" hidden>내역을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.</p>
     <div id="days"></div>
   </section>
+
+  <section id="total" aria-label="월별 요약">
+    <div class="month"><button data-move="-1" aria-label="이전 달">‹</button><strong class="monthName"></strong><button data-move="1" aria-label="다음 달">›</button></div>
+    <p class="meta" id="tHint" hidden>상대가 한 번 로그인하면 맨 위 버튼에 상대 이름도 나옵니다.</p>
+    <div class="seg" id="tScope"></div>
+    <div id="totalBody"></div>
+    <button id="rename" class="link">내 이름 바꾸기</button>
+  </section>
 </main>
 
-<nav hidden><button data-tab="write">입력</button><button data-tab="list">내역</button></nav>
+<nav hidden><button data-tab="write">입력</button><button data-tab="list">내역</button><button data-tab="total">요약</button></nav>
 <div class="toast" id="toast" role="status" hidden><span></span><button hidden>되돌리기</button></div>
 
 <script type="module">
@@ -172,7 +199,7 @@ const today = () => ymd(new Date());
 // ── 지금 화면의 상태 ──────────────────────────
 // id는 저장할 문서 이름. 미리 정해 두면 다시 눌러도 같은 내역이 두 번 저장되지 않는다.
 const blank = () => ({ id: doc(collection(db, 'entries')).id, editing: false, at: 0, type: '지출', amount: '', cat: '', item: '', date: today(), dateTouched: false, scope: '공동', memo: '' });
-let me = null, members = {}, rows = null, tab = 'write', month = today().slice(0, 7), f = blank(), busy = false;
+let me = null, members = {}, rows = null, before = [], totalScope = '', tab = 'write', month = today().slice(0, 7), f = blank(), busy = false;
 const filter = { who: '', scope: '', cat: '' };
 
 // ── 로그인 화면 ───────────────────────────────
@@ -203,39 +230,44 @@ function showProblem(e) {
     <button class="plain" id="out">다른 계정으로 로그인</button>`);
   $('out').onclick = () => signOut(auth);
 }
+function openApp() { $('gate').hidden = true; document.querySelector('main').hidden = document.querySelector('nav').hidden = false; }
 function askName() {
+  const old = members[me.uid];
   gate(`<h2>가계부에 표시할 이름을 정해 주세요</h2><form id="nameForm"><label class="lab" for="name">이름이나 별명 (10자까지)</label>
-    <input class="field" id="name" maxlength="10" autocomplete="off"><button class="main">시작하기</button><p class="err" role="alert"></p></form>`);
+    <input class="field" id="name" maxlength="10" autocomplete="off"><button class="main">${old ? '저장' : '시작하기'}</button>${old ? '<button type="button" class="plain" id="nameBack">취소</button>' : ''}<p class="err" role="alert"></p></form>`);
+  if (old) { $('name').value = old; $('nameBack').onclick = openApp; }
   $('nameForm').onsubmit = async e => {
     e.preventDefault();
     const name = $('name').value.trim(); if (!name) return $('name').focus();
-    try { await setDoc(doc(db, 'members', me.uid), { name }); }
-    catch (x) { document.querySelector('#nameForm .err').textContent = `저장하지 못했습니다. (${x.code})`; }
+    try { await send(() => setDoc(doc(db, 'members', me.uid), { name })); if (old) openApp(); }
+    catch (x) { document.querySelector('#nameForm .err').textContent = why(x); }
   };
 }
 onAuthStateChanged(auth, user => {
   stopMembers?.(); stopRows?.(); stopMembers = stopRows = null;
   me = user; members = {}; rows = null; f = blank(); fail('');
-  filter.who = filter.scope = filter.cat = '';
+  filter.who = filter.scope = filter.cat = totalScope = ''; before = [];
   $('who').hidden = !user;
-  $('myName').textContent = '';
   if (!user) return showLogin();
   gate('<p>불러오는 중입니다…</p>');
   stopMembers = onSnapshot(collection(db, 'members'), snap => {
     members = Object.fromEntries(snap.docs.map(d => [d.id, d.data().name]));
     if (!members[me.uid]) { if (!snap.metadata.fromCache) askName(); return; }
-    $('myName').textContent = members[me.uid];
-    if (!stopRows) { $('gate').hidden = true; document.querySelector('main').hidden = document.querySelector('nav').hidden = false; listen(); draw(); }
+    if (!stopRows) { openApp(); listen(); draw(); }
     else drawList();
   }, showProblem);
 });
+$('rename').onclick = askName;
 $('logout').onclick = () => signOut(auth);
 
-// ── 내역 불러오기: 보고 있는 달만, 상대가 쓰면 바로 바뀐다 ──
+// ── 내역 불러오기: 보고 있는 달과 그 전달, 상대가 쓰면 바로 바뀐다 ──
+const shift = (m, n) => { const [y, k] = m.split('-').map(Number); return ymd(new Date(y, k - 1 + n, 1)).slice(0, 7); };
 function listen() {
   stopRows?.(); rows = null; $('storeErr').hidden = true; drawList();
-  stopRows = onSnapshot(query(collection(db, 'entries'), where('date', '>=', month + '-01'), where('date', '<=', month + '-31')),
-    snap => { rows = snap.docs.map(d => ({ ...d.data(), id: d.id })); $('storeErr').hidden = true; drawList(); },
+  stopRows = onSnapshot(query(collection(db, 'entries'), where('date', '>=', shift(month, -1) + '-01'), where('date', '<=', month + '-31')),
+    snap => {
+      const all = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+      rows = all.filter(r => r.date.startsWith(month)); before = all.filter(r => !r.date.startsWith(month)); $('storeErr').hidden = true; drawList(); },
     () => { rows = []; $('storeErr').hidden = false; drawList(); });
 }
 // 서버에 저장될 때까지 기다린다. 10초가 넘으면 알려 준다.
@@ -257,6 +289,7 @@ const picks = (id, options, now) => {
 };
 const same = a => a.map(x => [x, x]);
 const uids = () => Object.keys(members).sort();
+const order = () => uids().sort((a, b) => (b === me.uid) - (a === me.uid)); // 나를 먼저
 
 function drawForm() {
   picks('type', same(['지출', '수입']), f.type);
@@ -269,17 +302,17 @@ function drawForm() {
   $('save').disabled = busy;
   $('cancel').hidden = !f.editing;
 }
+const total = (list, t) => list.reduce((s, r) => s + (r.type === t ? r.amount : 0), 0);
 function drawList() {
   const [y, m] = month.split('-');
-  $('monthName').textContent = `${y}년 ${+m}월`;
-  picks('fWho', [['', '모두'], ...uids().map(u => [u, members[u]])], filter.who);
+  document.querySelectorAll('.monthName').forEach(x => x.textContent = `${y}년 ${+m}월`);
+  drawTotal();
   const all = [...new Set([...CATS.지출, ...CATS.수입])];
   $('fCat').innerHTML = '<option value="">모든 분류</option>' + all.map(c => `<option>${esc(c)}</option>`).join('');
   $('fCat').value = filter.cat; $('fScope').value = filter.scope;
 
   const show = (rows || []).filter(r => (!filter.who || r.uid === filter.who) && (!filter.scope || r.scope === filter.scope) && (!filter.cat || r.cat === filter.cat))
     .sort((a, b) => b.date.localeCompare(a.date) || b.at - a.at);
-  const total = (list, t) => list.reduce((s, r) => s + (r.type === t ? r.amount : 0), 0);
   const inc = total(show, '수입'), exp = total(show, '지출');
   $('sum').innerHTML = [['수입', inc], ['지출', exp], ['남은 돈', inc - exp]].map(([t, n]) => `<div><span>${t}</span><b>${rows ? won(n) : '…'}</b></div>`).join('');
 
@@ -298,8 +331,43 @@ function drawList() {
       ${r.uid === me.uid ? `<div class="act"><button data-edit="${esc(r.id)}">수정</button><button class="del" data-del="${esc(r.id)}">삭제</button></div>` : ''}</li>`).join('') + '</ul>';
   }).join('');
 }
+function drawTotal() {
+  const people = order();
+  const who = filter.who ? members[filter.who] : '둘 다';
+  $('tWho').textContent = who;
+  $('tWho').setAttribute('aria-label', `보는 사람: ${who}. 누르면 바뀝니다`);
+  $('tHint').hidden = people.length > 1;
+  picks('tScope', [['', '전체'], ['공동', '공동'], ['개인', '개인']], totalScope);
+  const box = $('totalBody');
+  if (!$('storeErr').hidden) { box.innerHTML = '<p class="err" role="alert">내역을 불러오지 못했습니다. 새로고침해 주세요.</p>'; return; }
+  if (!rows) { box.innerHTML = '<p class="empty">불러오는 중입니다…</p>'; return; }
+  const pick = list => list.filter(r => (!totalScope || r.scope === totalScope) && (!filter.who || r.uid === filter.who));
+  const now = pick(rows), exp = total(now, '지출'), inc = total(now, '수입');
+
+  // 이번 달을 볼 때는 지난달도 오늘과 같은 날짜까지만 더해 비교한다
+  const isNow = month === today().slice(0, 7), day = today().slice(8);
+  const old = pick(before).filter(r => !isNow || r.date.slice(8) <= day);
+  const gap = (isNow ? total(now.filter(r => r.date.slice(8) <= day), '지출') : exp) - total(old, '지출');
+  const span = isNow ? `지난달 ${+day}일까지` : '전달';
+  const compare = !pick(before).length ? '전달 내역이 없어 비교할 수 없습니다.'
+    : gap === 0 ? `${span}와 똑같이 썼습니다.` : `${span}보다 ${won(Math.abs(gap))}원 ${gap > 0 ? '더' : '덜'} 썼습니다.`;
+
+  const byCat = CATS.지출.map(c => [c, total(now.filter(r => r.cat === c), '지출')]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+  const top = byCat[0]?.[1];
+  box.innerHTML = `<p class="lab" style="margin:20px 0 -18px">쓴 돈</p><p class="big">${won(exp)}원</p><p>${compare}</p>
+    <h3>분류별 지출</h3>` + (byCat.length ? byCat.map(([c, n]) => `<button class="bar" data-cat="${esc(c)}"><span class="row"><span>${esc(c)} <small>${n / exp < .01 ? '1% 미만' : Math.round(n / exp * 100) + '%'}</small></span><span>${won(n)}원</span></span><i style="width:${n / top * 100}%"></i></button>`).join('') + '<p class="meta">분류를 누르면 그 내역만 볼 수 있습니다.</p>'
+      : '<p class="meta">이 달에는 지출이 없습니다.</p>')
+    + (filter.who ? `<h3>${esc(members[filter.who])} 입력 내역 ${now.length}건</h3>` + (now.length ? '<ul>' + [...now].sort((a, b) => b.date.localeCompare(a.date) || b.at - a.at).map(r => `
+        <li><div class="row"><b>${esc(r.item || r.cat)}</b><span class="amt">${r.type === '수입' ? '+' : '−'}${won(r.amount)}원</span></div>
+        <div class="meta">${+r.date.slice(5, 7)}월 ${+r.date.slice(8)}일 · ${esc(r.cat)} · ${esc(r.scope)}${r.memo ? ' · ' + esc(r.memo) : ''}</div></li>`).join('') + '</ul>'
+      : '<p class="meta">이 달에 입력한 내역이 없습니다.</p>') : '<h3>사람별</h3>' + people.map(u => {
+      const mine = now.filter(r => r.uid === u), e = total(mine, '지출'), part = s => won(total(mine.filter(r => r.scope === s), '지출'));
+      return `<div class="person bar"><span class="row"><b class="p${uids().indexOf(u) ? 1 : 0}">${esc(members[u])}</b><span>지출 ${won(e)}원</span></span><i style="width:${exp ? e / exp * 100 : 0}%"></i>
+        <span class="meta">${totalScope ? '' : `공동 ${part('공동')}원 · 개인 ${part('개인')}원 · `}수입 ${won(total(mine, '수입'))}원</span></div>`;
+    }).join('')) + `<h3>수입과 남은 돈</h3><p class="row" style="margin:8px 0 0"><span>수입 ${won(inc)}원</span><b>남은 돈 ${won(inc - exp)}원</b></p>`;
+}
 function drawTab() {
-  document.querySelector('main').dataset.tab = tab;
+  document.body.dataset.tab = document.querySelector('main').dataset.tab = tab;
   document.querySelectorAll('nav button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
 }
 function draw() { drawForm(); drawList(); drawTab(); }
@@ -320,7 +388,18 @@ const onPick = (id, fn) => $(id).addEventListener('click', e => { const b = e.ta
 onPick('type', v => { if (f.type !== v) { f.type = v; f.cat = ''; } drawForm(); });
 onPick('cat', v => { f.cat = v; drawForm(); });
 onPick('scope', v => { f.scope = v; drawForm(); });
-onPick('fWho', v => { filter.who = v; drawList(); });
+let up;
+$('tWho').onclick = () => { // 나 > 상대 > 둘 다 > 나 ...
+  const turn = [...order(), ''];
+  filter.who = turn[(turn.indexOf(filter.who) + 1) % turn.length];
+  $('tWho').classList.add('down'); clearTimeout(up); up = setTimeout(() => $('tWho').classList.remove('down'), 180);
+  drawList();
+};
+onPick('tScope', v => { totalScope = v; drawTotal(); });
+$('totalBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-cat]'); if (!b) return;
+  filter.cat = b.dataset.cat; filter.scope = totalScope; drawList(); go('list');
+});
 $('fScope').onchange = e => { filter.scope = e.target.value; drawList(); };
 $('fCat').onchange = e => { filter.cat = e.target.value; drawList(); };
 
@@ -358,9 +437,7 @@ $('form').addEventListener('submit', async e => {
 });
 $('cancel').onclick = () => { if (busy) return; f = blank(); fail(''); drawForm(); go('list'); };
 
-const move = n => { const [y, m] = month.split('-').map(Number); month = ymd(new Date(y, m - 1 + n, 1)).slice(0, 7); listen(); };
-$('prev').onclick = () => move(-1);
-$('next').onclick = () => move(1);
+document.querySelectorAll('[data-move]').forEach(b => b.onclick = () => { month = shift(month, +b.dataset.move); listen(); });
 $('days').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || busy) return;
   const r = rows.find(r => r.id === (b.dataset.edit || b.dataset.del));
