@@ -113,6 +113,8 @@ li{padding:12px 0;border-bottom:1px solid var(--line)}
 .bar small{font-size:14px;color:var(--sub)}
 #tHint{margin:8px 0 0}
 .link{margin-top:24px;padding:0;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+#alarm button{border:1.5px solid var(--line);font-weight:700}
+#alarm .meta{margin:4px 0 12px}
 .person{padding:12px 0;border-bottom:1px solid var(--line)}
 
 nav{position:fixed;inset:auto 0 0;display:flex;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -174,6 +176,12 @@ nav button[aria-current=page]{color:var(--ink);font-weight:700;box-shadow:inset 
     <p class="meta" id="tHint" hidden>상대가 한 번 로그인하면 맨 위 버튼에 상대 이름도 나옵니다.</p>
     <div class="seg" id="tScope"></div>
     <div id="totalBody"></div>
+    <div id="alarm" hidden>
+      <h3>매달 17일 알림</h3>
+      <p class="meta" id="alarmText"></p>
+      <div class="go"><button id="alarmOn"></button><button id="alarmTest">시험 알림</button></div>
+      <p class="err" id="alarmErr" role="alert"></p>
+    </div>
     <button id="rename" class="link">내 이름 바꾸기</button>
   </section>
 </main>
@@ -200,6 +208,9 @@ const app = initializeApp({
   messagingSenderId: '1048351452254',
   appId: '1:1048351452254:web:dd8b1b36555a4a7ffdd8cf'
 });
+// 알림: 둘 다 공개되어도 되는 값이다. 비어 있으면 알림 칸이 보이지 않는다.
+const PUSH_KEY = 'BKHErjgqLuG2hw7LOHkKFsRoFaRx_htDbDYFJUigqf5TfPIpLOQEAzSro_6-OdLe5wkaiX89vIYjeis6S-50ncY'; // Firebase의 웹 푸시 인증서 공개 키
+const ALARM_SERVER = 'https://gagyebu-omega-blush.vercel.app'; // 알림을 보내는 Vercel 주소
 const auth = getAuth(app), db = getFirestore(app);
 
 // ── 작은 도구들 ──────────────────────────────
@@ -269,7 +280,7 @@ onAuthStateChanged(auth, user => {
   stopMembers = onSnapshot(collection(db, 'members'), snap => {
     members = Object.fromEntries(snap.docs.map(d => [d.id, d.data().name]));
     if (!members[me.uid]) { if (!snap.metadata.fromCache) askName(); return; }
-    if (!stopRows) { openApp(); listen(); draw(); }
+    if (!stopRows) { openApp(); listen(); draw(); drawAlarm(); if (PUSH_KEY && alarmIsOn()) joinAlarm(me.uid).catch(() => {}); }
     else drawList();
   }, showProblem);
 });
@@ -304,6 +315,58 @@ const why = e => ({
   timeout: '응답이 늦습니다. 내역에 보이는지 확인한 뒤 다시 눌러 주세요.',
   'permission-denied': '보안 규칙이 막았습니다. 내가 쓴 내역만 바꿀 수 있습니다.'
 }[e.code] || `처리하지 못했습니다. (${e.code || e.message})`);
+
+// ── 매달 17일 알림: 이 기기에서 켜고 끄기 ────────
+// 이 기기에서 켠 사람과 기기 번호를 기억해 둔다
+const alarm = { get now() { try { return JSON.parse(localStorage.alarm); } catch { return null; } }, set now(v) { v ? localStorage.alarm = JSON.stringify(v) : localStorage.removeItem('alarm'); } };
+const canAlarm = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const alarmIsOn = () => canAlarm && Notification.permission === 'granted' && !!me && alarm.now?.uid === me.uid;
+const messaging = () => import('https://www.gstatic.com/firebasejs/13.5.1/firebase-messaging.js');
+let alarmBusy = false;
+function drawAlarm() {
+  $('alarm').hidden = !PUSH_KEY || !ALARM_SERVER;
+  const on = alarmIsOn(), blocked = canAlarm && Notification.permission === 'denied';
+  $('alarmText').textContent = !canAlarm ? '아이폰은 홈 화면에 추가한 가계부 앱에서만 알림을 켤 수 있습니다.'
+    : blocked ? '이 기기에서 알림이 막혀 있습니다. 기기 설정의 알림에서 가계부를 허용해 주세요.'
+    : on ? '이 기기에서 켜져 있습니다. 매달 17일 저녁 8시쯤 알려 드립니다.' : '켜면 매달 17일 저녁 8시쯤 이 기기로 알려 드립니다.';
+  $('alarmOn').hidden = !canAlarm || blocked; $('alarmTest').hidden = !on;
+  $('alarmOn').textContent = alarmBusy ? '잠시만요…' : on ? '알림 끄기' : '알림 켜기';
+  $('alarmOn').disabled = $('alarmTest').disabled = alarmBusy;
+}
+// 기기를 등록하고 기기 번호를 저장한다
+async function joinAlarm(uid) {
+  await navigator.serviceWorker.register('sw.js');
+  const serviceWorkerRegistration = await navigator.serviceWorker.ready;
+  const m = await messaging(), box = m.getMessaging(app);
+  const id = await new Promise((yes, no) => { m.onRegistered(box, yes); m.register(box, { vapidKey: PUSH_KEY, serviceWorkerRegistration }).catch(no); });
+  await setDoc(doc(db, 'devices', id), { uid, at: Date.now() });
+  alarm.now = { uid, id }; drawAlarm();
+}
+async function alarmJob(job) {
+  if (alarmBusy) return;
+  alarmBusy = true; $('alarmErr').textContent = ''; drawAlarm();
+  try { await send(job); }
+  catch (e) { $('alarmErr').textContent = e.text || (e.code === 'permission-denied' ? '보안 규칙에 알림 칸이 아직 없습니다. Firebase에 새 규칙을 게시해 주세요.' : why(e)); }
+  alarmBusy = false; drawAlarm();
+}
+$('alarmOn').onclick = async () => {
+  const uid = me.uid;
+  if (alarmIsOn()) return alarmJob(async () => {
+    await deleteDoc(doc(db, 'devices', alarm.now.id)); alarm.now = null;
+    const m = await messaging(); await m.unregister(m.getMessaging(app)).catch(() => {});
+  });
+  // 아이폰은 버튼을 누른 바로 그때만 허락을 물을 수 있다
+  if (await Notification.requestPermission() !== 'granted') return drawAlarm();
+  alarmJob(() => joinAlarm(uid));
+};
+$('alarmTest').onclick = () => alarmJob(async () => {
+  const r = await fetch(ALARM_SERVER + '/api/test', { method: 'POST', headers: { authorization: 'Bearer ' + await auth.currentUser.getIdToken() } })
+    .catch(() => { throw { text: '알림 서버에 연결하지 못했습니다.' }; });
+  const x = await r.json().catch(() => ({}));
+  if (x.error === 'no-key') throw { text: 'Vercel에 비밀 열쇠가 아직 없거나 잘못 들어갔습니다.' };
+  if (!x.sent) throw { text: `시험 알림을 보내지 못했습니다. 알림을 껐다가 다시 켜 주세요. (${x.error || (x.failed ? 'failed' : r.status)})` };
+  toast('보냈습니다. 잠시 뒤 알림이 옵니다.');
+});
 
 // ── 그리기 ───────────────────────────────────
 const picks = (id, options, now) => {
