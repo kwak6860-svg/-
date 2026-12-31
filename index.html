@@ -55,6 +55,7 @@ form{display:grid;gap:18px}
 .won{display:flex;align-items:baseline;gap:8px;border-bottom:3px solid var(--ink)}
 .won input{flex:1;width:100%;border:0;background:none;outline-offset:4px;font-size:44px;font-weight:700;text-align:right;padding:0;line-height:1.3}
 .won span{font-size:22px;font-weight:700}
+.won input:focus-visible{outline:0}.won:focus-within{border-color:var(--keydown)} /* 누르면 파란 네모 대신 밑줄 색만 바뀐다 */
 .quick,.chips{display:flex;flex-wrap:wrap;gap:8px}
 .quick{margin-top:10px;justify-content:flex-end}
 .quick button{padding:0 11px;font-size:15px}
@@ -137,7 +138,7 @@ h1 .pig{position:absolute;left:0;bottom:-14px;width:60px;height:52px;overflow:hi
 #due li,#fixedList li{display:flex;align-items:center;justify-content:space-between;gap:12px;border:0;border-top:1px solid var(--line);padding:8px 0}
 #due b,#fixedList b{font-weight:500;overflow-wrap:anywhere}
 #due .chips{flex:none}
-#fixedList button{flex:none;padding:0 4px;font-size:14px;color:var(--sub)}
+#fixedList .act{margin:0 -8px 0 0}
 .tick{display:flex;align-items:center;gap:10px;min-height:44px}
 .tick[hidden]{display:none}
 .tick input{width:22px;height:22px;margin:0;accent-color:var(--keydown)}
@@ -215,7 +216,7 @@ main:not([data-tab=write]) #write,body[data-tab=write] #tWho,main:not([data-tab=
       <div><span class="lab catLab">분류</span><div class="chips" id="cat"></div></div>
       <div><label class="lab" for="item">항목 (비우면 분류 이름으로 저장)</label><input class="field" id="item" maxlength="40" autocomplete="off" placeholder="예: 저녁 장보기"></div>
       <div class="two">
-        <div><label class="lab" for="date">날짜</label><div class="date"><input class="field" id="date" type="date"><span id="dateText" aria-hidden="true"></span></div></div>
+        <div><label class="lab" for="date" id="dateLab">날짜</label><div class="date"><input class="field" id="date" type="date"><span id="dateText" aria-hidden="true"></span></div></div>
         <div><span class="lab">공동 / 개인</span><div class="seg" id="scope"></div></div>
       </div>
       <label class="tick" id="everyRow"><input type="checkbox" id="every">매달 나가는 돈으로 등록</label>
@@ -427,8 +428,8 @@ function drawFixed() {
   $('due').hidden = !left.length || f.editing;
   $('due').children[0].textContent = `이번 달에 넣을 것 ${left.length}건`;
   $('due').children[1].innerHTML = left.map(x => `<li>${fixedLine(x)}<div class="chips"><button type="button" data-put="${esc(x.id)}">넣기</button></div></li>`).join('');
-  $('fixedNote').textContent = fixed.length ? '내가 등록한 것만 보입니다. 입력 화면 맨 위에서 매달 한 번씩 넣을 수 있습니다.' : '지출을 입력할 때 "매달 나가는 돈으로 등록"을 켜면 여기에 모입니다.';
-  $('fixedList').innerHTML = fixed.map(x => `<li>${fixedLine(x)}<button type="button" data-stop="${esc(x.id)}">등록 해제</button></li>`).join('');
+  $('fixedNote').textContent = fixed.length ? '내가 등록한 것만 보입니다. 매달 입력 화면 맨 위에서 넣습니다. 고치면 다음에 넣을 때부터 바뀝니다.' : '지출을 입력할 때 "매달 나가는 돈으로 등록"을 켜면 여기에 모입니다.';
+  $('fixedList').innerHTML = fixed.map(x => `<li>${fixedLine(x)}<div class="act"><button type="button" data-fix="${esc(x.id)}">수정</button><button type="button" data-stop="${esc(x.id)}">등록 해제</button></div></li>`).join('');
 }
 $('due').addEventListener('click', async e => {
   const b = e.target.closest('[data-put]'), x = b && fixed.find(x => x.id === b.dataset.put); if (!x) return;
@@ -440,10 +441,16 @@ $('due').addEventListener('click', async e => {
   } catch (e) { b.disabled = false; toast(why(e)); }
 });
 $('fixedList').addEventListener('click', async e => {
+  const pen = e.target.closest('[data-fix]'), y = pen && !busy && fixed.find(x => x.id === pen.dataset.fix);
+  if (y) { // 입력 화면을 빌려 고친다. 날짜는 며칠인지만 쓰므로 31일까지 있는 1월로 둔다
+    f = { ...blank(), ...y, amount: String(y.amount), date: `${today().slice(0, 4)}-01-${pad(y.day)}`, editing: true, fixed: true, dateTouched: true };
+    fail(''); drawForm(); go('write'); return;
+  }
   const b = e.target.closest('[data-stop]'), x = b && fixed.find(x => x.id === b.dataset.stop); if (!x) return;
   const { id, ...data } = x;
   try {
     await send(() => deleteDoc(doc(db, 'fixed', id)));
+    if (f.fixed && f.id === id) { f = blank(); drawForm(); }
     toast('등록을 해제했습니다. 이미 넣은 내역은 남아 있습니다.', () => send(() => setDoc(doc(db, 'fixed', id), data)).catch(x => toast(why(x))));
   } catch (x) { toast(why(x)); }
 });
@@ -515,15 +522,16 @@ function drawForm() {
   $('amount').value = f.amount ? won(+f.amount) : '';
   for (const k of ['item', 'date']) if ($(k).value !== f[k]) $(k).value = f[k];
   drawDate();
-  $('formTitle').textContent = f.editing ? '내역 고치기' : '새 내역'; $('formTitle').className = f.editing ? '' : 'new';
+  $('formTitle').textContent = f.fixed ? '매달 나가는 돈 고치기' : f.editing ? '내역 고치기' : '새 내역'; $('formTitle').className = f.editing ? '' : 'new';
   $('save').textContent = busy ? '저장하는 중…' : f.editing ? '고친 내용 저장' : '저장';
   $('save').disabled = busy;
   $('cancel').hidden = !f.editing;
+  $('type').hidden = !!f.fixed; $('dateLab').textContent = f.fixed ? '매달 나가는 날' : '날짜';
   $('everyRow').hidden = f.editing || f.type !== '지출' || fixed.length >= FIXED_MAX;
   $('every').checked = f.every;
   drawFixed();
 }
-const drawDate = () => $('dateText').textContent = f.date ? f.date.replaceAll('-', '.') : '날짜 고르기';
+const drawDate = () => $('dateText').textContent = !f.date ? '날짜 고르기' : f.fixed ? `매달 ${+f.date.slice(8)}일` : f.date.replaceAll('-', '.');
 // 내역 한 줄: 항목을 비웠으면 분류 이름이 두 번 나오지 않게 한다
 const amount = r => `<span class="amt${r.type === '수입' ? ' plus' : ''}">${r.type === '수입' ? '+' : '−'}${won(r.amount)}원</span>`;
 const detail = r => [r.item && r.item !== r.cat && r.cat, r.scope, r.memo].filter(Boolean).map(esc).join(' · ');
@@ -693,12 +701,13 @@ $('form').addEventListener('submit', async e => {
   if (!f.cat) { fail('분류를 골라 주세요.'); return; }
   if (!/^\d{4}-\d\d-\d\d$/.test(f.date)) { fail('날짜를 골라 주세요.'); $('date').focus(); return; }
   fail('');
-  const { id, editing } = f, uid = me.uid;
+  const { id, editing, fixed: isFixed } = f, uid = me.uid;
   const data = { uid, type: f.type, amount: +f.amount, cat: f.cat, item: f.item.trim(), date: f.date, scope: f.scope, memo: f.memo.trim(), at: f.at ||= Date.now() };
   const every = f.every && !editing && data.type === '지출';
   busy = true; drawForm();
   try {
     await send(() => {
+      if (isFixed) return setDoc(doc(db, 'fixed', id), { uid, amount: data.amount, cat: data.cat, item: data.item, scope: data.scope, memo: data.memo, day: +data.date.slice(8) });
       if (!every) return setDoc(doc(db, 'entries', id), data);
       const { amount, cat, item, scope, memo } = data, both = writeBatch(db); // 내역과 등록을 함께 저장한다
       both.set(doc(db, 'fixed', id), { uid, amount, cat, item, scope, memo, day: +data.date.slice(8) });
@@ -710,11 +719,12 @@ $('form').addEventListener('submit', async e => {
   busy = false;
   if (me?.uid !== uid) return;
   f = blank(); drawForm();
+  if (isFixed) { toast('고쳤습니다. 이미 넣은 내역은 그대로입니다.'); go('total'); return; }
   if (month !== data.date.slice(0, 7)) { month = data.date.slice(0, 7); listen(); }
   toast(editing ? '고쳤습니다.' : `${won(data.amount)}원을 저장했습니다.${every ? ' 매달 나가는 돈으로도 등록했습니다.' : ''}`, null, !editing && (data.type === '수입' ? 'in' : 'out'));
   if (editing) go('list'); else document.activeElement.blur();
 });
-$('cancel').onclick = () => { if (busy) return; f = blank(); fail(''); drawForm(); go('list'); };
+$('cancel').onclick = () => { if (busy) return; const back = f.fixed ? 'total' : 'list'; f = blank(); fail(''); drawForm(); go(back); };
 
 document.querySelectorAll('[data-move]').forEach(b => b.onclick = () => { month = shift(month, +b.dataset.move); listen(); });
 $('days').addEventListener('click', async e => {
