@@ -17,8 +17,8 @@
 --line:light-dark(#e4dfd0,#3a3628);--soft:light-dark(#f6f3e9,#25221a);
 --top:light-dark(#ffd43b,#3d3208);--a:light-dark(#1d4ed8,#9db8ff);--b:light-dark(#c2255c,#ff9dbd);
 --key:light-dark(#ffe27a,#7d6512);--keylight:light-dark(#fff6d1,#a18625);--keyside:light-dark(#a87b00,#231c04);--keydown:light-dark(#eb9f00,#c78a00);
---cap:light-dark(#fffdf6,#48422f);--caplight:light-dark(#fff,#655e45);--capside:light-dark(#cfc7ae,#2b2619);
---bar:light-dark(#b07d00,#ffd43b);--btn:light-dark(#1c1a14,#ffd43b);--btnink:light-dark(#fff,#1c1a14);--bad:light-dark(#b42318,#ffa69c)}
+--cap:light-dark(#fffdf6,#48422f);--caplight:light-dark(#fff,#655e45);--capside:light-dark(#cfc7ae,#2b2619);--save:light-dark(#ffd43b,#96790f);
+--bar:light-dark(#e39a00,#ffd43b);--plus:light-dark(#1b7a3d,#86d9a0);--bad:light-dark(#b42318,#ffa69c)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -27,7 +27,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'IBM Plex Sans
 button,input,select{font:inherit;color:inherit}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;min-height:44px;border:0;background:none}
 :focus-visible{outline:3px solid var(--a);outline-offset:2px}
-h1{font-size:22px;margin:0}
+h1{display:flex;align-items:center;gap:10px;font-size:22px;margin:0}
 h2{font-size:18px;margin:0 0 16px}
 
 /* 위쪽 띠 */
@@ -44,10 +44,9 @@ header .in{max-width:1048px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items
 #tWho:active,#tWho.down{transition-duration:.09s;background:var(--keydown);transform:translateY(4px);box-shadow:inset 0 2px 3px #0003,0 0 0 var(--keyside)}
 @media(prefers-reduced-motion:reduce){#tWho{transition:none}}
 
-/* 여러 개 중 하나 고르기 */
-.seg{display:flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden}
-.seg button{flex:1;padding:0 14px;white-space:nowrap}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+/* 여러 개 중 하나 고르기 (모양은 아래 "입체 버튼") */
+.seg{display:flex;gap:8px}
+.seg button{flex:1;padding:0 6px;white-space:nowrap}
 
 main{padding:20px 16px calc(110px + env(safe-area-inset-bottom,0px));display:grid;gap:48px}
 form{display:grid;gap:18px}
@@ -57,17 +56,17 @@ form{display:grid;gap:18px}
 .won span{font-size:22px;font-weight:700}
 .quick,.chips{display:flex;flex-wrap:wrap;gap:8px}
 .quick{margin-top:10px;justify-content:flex-end}
-.quick button{padding:0 12px;background:var(--soft);border-radius:10px;font-size:15px}
-/* 분류, 공동/개인: 두께가 있는 버튼. 고른 것은 눌린 채 진한 노란색 */
+.quick button{padding:0 11px;font-size:15px}
 .chips{gap:10px 8px}
-.keys{display:flex;gap:8px}
-.keys button{flex:1;padding:0 6px;white-space:nowrap}
 .chips button{padding:0 14px}
-.chips button,.keys button{margin-bottom:4px;border-radius:12px;background:var(--cap);-webkit-user-select:none;user-select:none;
+/* 입체 버튼: 두께가 있고, 고른 것은 눌린 채 진한 노란색 */
+.chips button,.seg button,.quick button,.month button,#cancel,#gate .plain,#alarm button,.main{margin-bottom:4px;border-radius:12px;background:var(--cap);-webkit-user-select:none;user-select:none;
   box-shadow:inset 0 0 0 1px var(--line),inset 0 2px 0 var(--caplight),0 4px 0 var(--capside),0 6px 7px #0002;transition:transform .2s cubic-bezier(.2,.8,.3,1),box-shadow .2s cubic-bezier(.2,.8,.3,1),background .2s ease-out}
-.chips button:active,.keys button:active{transition-duration:.09s;transform:translateY(3px);box-shadow:inset 0 0 0 1px var(--line),0 1px 0 var(--capside)}
-.chips button[aria-pressed=true],.keys button[aria-pressed=true]{background:var(--keydown);color:#1c1a14;font-weight:700;transform:translateY(4px);box-shadow:inset 0 3px 4px #0004,0 0 0 var(--capside)}
-@media(prefers-reduced-motion:reduce){.chips button,.keys button{transition:none}}
+.main{background:var(--save);box-shadow:inset 0 2px 0 var(--keylight),0 4px 0 var(--keyside),0 6px 8px #0003}
+:is(.chips,.seg,.quick,.month,#alarm,#gate,.go) button:active{transition-duration:.09s;transform:translateY(3px);box-shadow:inset 0 0 0 1px var(--line),0 1px 0 var(--capside)}
+:is(.go,#gate) .main:active{background:var(--keydown);box-shadow:inset 0 2px 3px #0003,0 1px 0 var(--keyside)}
+:is(.chips,.seg) button[aria-pressed=true]{background:var(--keydown);color:#1c1a14;font-weight:700;transform:translateY(4px);box-shadow:inset 0 3px 4px #0004,0 0 0 var(--capside)}
+@media(prefers-reduced-motion:reduce){:is(.chips,.seg,.quick,.month,#alarm,#gate,.go) button{transition:none}}
 .field{width:100%;height:48px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
 /* 아이폰은 날짜 칸을 제멋대로 넓혀 옆 칸과 겹치므로, 기본 모양을 끄고 칸 너비를 지키게 한다 */
 #date{-webkit-appearance:none;appearance:none;vertical-align:top;min-width:0;max-width:100%}
@@ -80,14 +79,13 @@ form{display:grid;gap:18px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .err{color:var(--bad);margin:0;font-weight:500}
 .go{display:flex;gap:10px}
-.go button{height:54px;border-radius:12px;padding:0 20px}
-.main{flex:1;background:var(--btn);color:var(--btnink);font-weight:700;font-size:18px}
-#cancel{border:1.5px solid var(--line)}
+.go button{height:50px;padding:0 20px}
+.main{flex:1;font-weight:700;font-size:18px}
 
 /* 내역 */
 .month{display:flex;align-items:center;justify-content:space-between}
 .month strong{font-size:24px}
-.month button{width:48px;font-size:26px}
+.month button{width:46px;font-size:24px;line-height:1}
 .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0 16px;padding:14px 0;border-block:2px solid var(--ink)}
 .sum div{text-align:center}
 .sum span{display:block;font-size:14px;color:var(--sub)}
@@ -101,23 +99,41 @@ li{padding:12px 0;border-bottom:1px solid var(--line)}
 .amt{white-space:nowrap;font-weight:700}
 .meta{font-size:14px;color:var(--sub);overflow-wrap:anywhere}
 .p0{color:var(--a);font-weight:700}.p1{color:var(--b);font-weight:700}
-.act{display:flex;gap:4px;margin:0 0 -8px -10px}
-.act button{padding:0 10px;font-size:15px;text-decoration:underline;text-underline-offset:3px}
-.act .del{color:var(--bad)}
+.plus{color:var(--plus)}
+.act{display:flex;flex:none;margin:-11px -8px -11px 0} /* 글자는 작아도 누르는 넓이는 44px */
+.act button{padding:0 8px;font-size:14px;color:var(--sub)}
 #gate{max-width:440px;margin:auto;padding:56px 20px;display:grid;gap:16px}
 #gate h2{font-size:26px;margin:0;line-height:1.3}
 #gate p{margin:0}
-#gate button{height:54px;border-radius:12px}
-#gate .plain{border:1.5px solid var(--line)}
+#gate button{height:54px}
 #gate form{gap:12px}
 .main:disabled{opacity:.55;cursor:default}
 .empty{text-align:center;padding:48px 0;color:var(--sub)}
 .toast button{text-decoration:underline;font-weight:700}
 
+/* 돼지 */
+.pig{display:block;overflow:visible}
+.pig .ln{fill:none;stroke:#1c1a14;stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
+.empty .pig{width:104px;margin:0 auto 12px}
+.empty .zz .ln{stroke:var(--sub)}
+.empty p{margin:0}
+header .in{position:relative}
+h1{padding-left:70px}
+h1 .pig{position:absolute;left:0;bottom:-14px;width:60px;height:52px;overflow:hidden}
+.toast .pig{pointer-events:none;position:absolute;left:12px;bottom:calc(100% - 9px);width:76px}
+.toast .coin{animation:drop .8s cubic-bezier(.5,0,.8,.6) .15s both}
+.toast .pig{animation:gulp .35s ease-out .85s}
+.toast.out .coin{animation-name:pop}
+.toast.out .pig{animation-delay:.1s}
+@keyframes pop{from{transform:translateY(130px)}60%{opacity:1}to{transform:translateY(-150px);opacity:0}}
+@keyframes drop{from{transform:translateY(-150px)}to{transform:translateY(130px)}}
+@keyframes gulp{40%{transform:translateY(3px) scale(1.06,.94)}}
+@media(prefers-reduced-motion:reduce){.toast .coin,.toast .pig{animation:none}}
+
 /* 요약 */
 #total h3{font-size:16px;margin:32px 0 4px}
 #total .seg{margin-top:12px}
-#total #tSpan{margin:0 0 8px}
+#total #tSpan{margin:0 0 16px}
 .months .bar{display:grid;grid-template-columns:3em minmax(0,1fr) 6.8em;align-items:center;gap:8px;min-height:44px;padding:0}
 .months .bar i{margin:0}
 .nb{white-space:nowrap}
@@ -130,23 +146,28 @@ li{padding:12px 0;border-bottom:1px solid var(--line)}
 .bar small{font-size:14px;color:var(--sub)}
 #tHint{margin:8px 0 0}
 .link{margin-top:24px;padding:0;font-size:15px;text-decoration:underline;text-underline-offset:3px}
-#alarm button{border:1.5px solid var(--line);font-weight:700}
+#alarm button{font-weight:700}
 #alarm .meta{margin:4px 0 12px}
+.of0 i{background:var(--a)}.of1 i{background:var(--b)}
 .person{padding:12px 0;border-bottom:1px solid var(--line)}
 
 nav{position:fixed;inset:auto 0 0;display:flex;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav button{flex:1;height:60px;color:var(--sub)}
-nav button[aria-current=page]{color:var(--ink);font-weight:700;box-shadow:inset 0 4px var(--top)}
+nav button[aria-current=page]{color:var(--ink);font-weight:700;box-shadow:inset 0 4px var(--keydown)}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(72px + env(safe-area-inset-bottom,0px));max-width:440px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:4px 16px;border-radius:12px;background:var(--ink);color:var(--bg)}
 
 @media(max-width:480px){h1{font-size:20px;white-space:nowrap}header .in{gap:8px}}
-@media(max-width:859px){main:not([data-tab=write]) #write,body[data-tab=write] #tWho,main:not([data-tab=list]) #list,main:not([data-tab=total]) #total{display:none}}
+@media(max-width:859px){#write form{gap:14px}#write h2{margin-bottom:10px}#write h2.new{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+/* 저장 버튼은 아래 메뉴 바로 위에 늘 보인다 */
+.foot{position:sticky;bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:1;margin:0 -16px;padding:10px 16px 8px;background:var(--bg);border-top:1px solid var(--line)}.foot .err{margin-bottom:8px}
+body[data-tab=write] main{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}body[data-tab=write] .toast{bottom:calc(146px + env(safe-area-inset-bottom,0px))}nav{z-index:2}.toast{z-index:3}
+main:not([data-tab=write]) #write,body[data-tab=write] #tWho,main:not([data-tab=list]) #list,main:not([data-tab=total]) #total{display:none}}
 @media(min-width:860px){main{grid-template-columns:400px minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start;gap:48px 64px;padding-top:32px}#list{grid-column:2;grid-row:1/span 2}#total{grid-column:1}nav{display:none}.toast{bottom:24px}}
 </style>
 </head>
 <body>
 <header><div class="in">
-  <h1>가계부</h1>
+  <h1><i id="peek"></i>가계부</h1>
   <div class="who" id="who" hidden><button id="tWho"><span></span></button><button id="logout">로그아웃</button></div>
 </div></header>
 
@@ -166,11 +187,11 @@ nav button[aria-current=page]{color:var(--ink);font-weight:700;box-shadow:inset 
       <div><label class="lab" for="item">항목 (비우면 분류 이름으로 저장)</label><input class="field" id="item" maxlength="40" autocomplete="off" placeholder="예: 저녁 장보기"></div>
       <div class="two">
         <div><label class="lab" for="date">날짜</label><div class="date"><input class="field" id="date" type="date"><span id="dateText" aria-hidden="true"></span></div></div>
-        <div><span class="lab">공동 / 개인</span><div class="keys" id="scope"></div></div>
+        <div><span class="lab">공동 / 개인</span><div class="seg" id="scope"></div></div>
       </div>
       <div><label class="lab" for="memo">메모 (선택)</label><input class="field" id="memo" maxlength="100" autocomplete="off"></div>
-      <p class="err" id="err" role="alert" hidden></p>
-      <div class="go"><button type="button" id="cancel" hidden>취소</button><button class="main" id="save">저장</button></div>
+      <div class="foot"><p class="err" id="err" role="alert" hidden></p>
+      <div class="go"><button type="button" id="cancel" hidden>취소</button><button class="main" id="save">저장</button></div></div>
     </form>
   </section>
 
@@ -238,11 +259,29 @@ const pad = n => String(n).padStart(2, '0');
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const today = () => ymd(new Date());
 
+// ── 돼지 저금통 ── 표정: '' 보통, happy 웃음, sleep 잠
+const pig = (mood = '', coin = false, box = '84 40 344 410') => {
+  const eye = x => mood === 'happy' ? `<path d="M${x - 20} 282q20-30 40 0" class="ln"/>` : mood === 'sleep' ? `<path d="M${x - 20} 272q20 22 40 0" class="ln"/>` : `<circle cx="${x}" cy="276" r="17"/>`;
+  return `<svg class="pig" viewBox="${box}" aria-hidden="true">
+    ${coin ? '<g class="coin"><circle cx="256" cy="126" r="66" fill="#b87f00"/><circle cx="256" cy="120" r="66" fill="#fff1bf"/><circle cx="256" cy="120" r="52" fill="none" stroke="#b87f00" stroke-width="6"/><path d="M228 95l14 45 14-45 14 45 14-45M221 110h70" class="ln" stroke-width="9"/></g>' : ''}
+    <path d="M108 232C88 190 88 140 112 140c30 2 55 18 76 40zM404 232c20-42 20-92-4-92-30 2-55 18-76 40z" fill="#f27a9a"/>
+    <path d="M256 172c100 0 164 60 164 132 0 80-64 140-164 140S92 384 92 304c0-72 64-132 164-132z" fill="#de668a"/>
+    <path d="M256 160c100 0 164 60 164 136 0 76-64 136-164 136S92 372 92 296c0-76 64-136 164-136z" fill="#ffa8bf"/>
+    <path d="M203 183h106" stroke="#1c1a14" stroke-width="14" stroke-linecap="round"/>
+    ${mood === 'happy' ? '<ellipse cx="136" cy="326" rx="24" ry="15" fill="#f9839f"/><ellipse cx="376" cy="326" rx="24" ry="15" fill="#f9839f"/><path d="M232 402q24 18 48 0" class="ln"/>' : ''}
+    <g fill="#1c1a14">${eye(172)}${eye(340)}</g>
+    <ellipse cx="256" cy="336" rx="76" ry="54" fill="#f27a9a"/><ellipse cx="230" cy="336" rx="13" ry="21" fill="#1c1a14"/><ellipse cx="282" cy="336" rx="13" ry="21" fill="#1c1a14"/>
+    ${mood === 'sleep' ? '<g class="zz"><path d="M372 96h34l-34 38h34M424 52h24l-24 28h24" class="ln"/></g>' : ''}</svg>`;
+};
+const nothing = text => `<div class="empty">${pig('sleep', false, '84 40 374 410')}<p>${text}</p></div>`;
+
 // ── 지금 화면의 상태 ──────────────────────────
 // id는 저장할 문서 이름. 미리 정해 두면 다시 눌러도 같은 내역이 두 번 저장되지 않는다.
 const blank = () => ({ id: doc(collection(db, 'entries')).id, editing: false, at: 0, type: '지출', amount: '', cat: '', item: '', date: today(), dateTouched: false, scope: '공동', memo: '' });
 let me = null, members = {}, rows = null, before = [], totalScope = '', span = '월간', year = today().slice(0, 4), yearRows = null, yearBad = false, tab = 'write', month = today().slice(0, 7), f = blank(), busy = false;
 const filter = { who: '', scope: '', cat: '' };
+
+$('peek').outerHTML = pig('', true, '84 50 344 298'); // 위쪽 띠에서 고개를 내민 돼지
 
 // ── 로그인 화면 ───────────────────────────────
 let stopMembers, stopRows, stopYear;
@@ -407,12 +446,15 @@ function drawForm() {
   $('amount').value = f.amount ? won(+f.amount) : '';
   for (const k of ['item', 'date', 'memo']) if ($(k).value !== f[k]) $(k).value = f[k];
   drawDate();
-  $('formTitle').textContent = f.editing ? '내역 고치기' : '새 내역';
+  $('formTitle').textContent = f.editing ? '내역 고치기' : '새 내역'; $('formTitle').className = f.editing ? '' : 'new';
   $('save').textContent = busy ? '저장하는 중…' : f.editing ? '고친 내용 저장' : '저장';
   $('save').disabled = busy;
   $('cancel').hidden = !f.editing;
 }
 const drawDate = () => $('dateText').textContent = f.date ? f.date.replaceAll('-', '.') : '날짜 고르기';
+// 내역 한 줄: 항목을 비웠으면 분류 이름이 두 번 나오지 않게 한다
+const amount = r => `<span class="amt${r.type === '수입' ? ' plus' : ''}">${r.type === '수입' ? '+' : '−'}${won(r.amount)}원</span>`;
+const detail = r => [r.item && r.item !== r.cat && r.cat, r.scope, r.memo].filter(Boolean).map(esc).join(' · ');
 const total = (list, t) => list.reduce((s, r) => s + (r.type === t ? r.amount : 0), 0);
 function drawList() {
   const [y, m] = month.split('-');
@@ -425,10 +467,10 @@ function drawList() {
   const show = (rows || []).filter(r => (!filter.who || r.uid === filter.who) && (!filter.scope || r.scope === filter.scope) && (!filter.cat || r.cat === filter.cat))
     .sort((a, b) => b.date.localeCompare(a.date) || b.at - a.at);
   const inc = total(show, '수입'), exp = total(show, '지출');
-  $('sum').innerHTML = [['수입', inc], ['지출', exp], ['남은 돈', inc - exp]].map(([t, n]) => `<div><span>${t}</span><b>${rows ? won(n) : '…'}</b></div>`).join('');
+  $('sum').innerHTML = [['수입', inc], ['지출', exp], ['남은 돈', inc - exp]].map(([t, n]) => `<div><span>${t}</span><b${t === '수입' ? ' class="plus"' : ''}>${rows ? won(n) : '…'}</b></div>`).join('');
 
   if (!show.length) {
-    $('days').innerHTML = $('storeErr').hidden ? `<p class="empty">${!rows ? '불러오는 중입니다…' : rows.length ? '고른 조건에 맞는 내역이 없습니다.' : '이 달에는 아직 내역이 없습니다.'}</p>` : '';
+    $('days').innerHTML = $('storeErr').hidden ? (!rows ? '<p class="empty">불러오는 중입니다…</p>' : nothing(rows.length ? '고른 조건에 맞는 내역이 없습니다.' : '이 달에는 아직 내역이 없습니다.')) : '';
     return;
   }
   const days = {};
@@ -437,9 +479,9 @@ function drawList() {
     const [yy, mm, dd] = d.split('-').map(Number);
     const week = '일월화수목금토'[new Date(yy, mm - 1, dd).getDay()];
     return `<div class="day"><span>${mm}월 ${dd}일 (${week})</span><span>지출 ${won(total(list, '지출'))}원</span></div><ul>` + list.map(r => `
-      <li><div class="row"><b>${esc(r.item || r.cat)}</b><span class="amt">${r.type === '수입' ? '+' : '−'}${won(r.amount)}원</span></div>
-      <div class="meta"><span class="p${uids().indexOf(r.uid) ? 1 : 0}">${esc(members[r.uid] || '이름 없음')}</span> · ${esc(r.cat)} · ${esc(r.scope)}${r.memo ? ' · ' + esc(r.memo) : ''}</div>
-      ${r.uid === me.uid ? `<div class="act"><button data-edit="${esc(r.id)}">수정</button><button class="del" data-del="${esc(r.id)}">삭제</button></div>` : ''}</li>`).join('') + '</ul>';
+      <li><div class="row"><b>${esc(r.item || r.cat)}</b>${amount(r)}</div>
+      <div class="row"><div class="meta"><span class="p${uids().indexOf(r.uid) ? 1 : 0}">${esc(members[r.uid] || '이름 없음')}</span> · ${detail(r)}</div>
+      ${r.uid === me.uid ? `<div class="act"><button data-edit="${esc(r.id)}">수정</button><button data-del="${esc(r.id)}">삭제</button></div>` : ''}</div></li>`).join('') + '</ul>';
   }).join('');
 }
 // 요약: 월간과 연간이 함께 쓰는 조각들
@@ -450,7 +492,7 @@ const catBars = (list, exp, tap) => {
 };
 const personBars = (list, exp) => '<h3>사람별</h3>' + order().map(u => {
   const mine = list.filter(r => r.uid === u), e = total(mine, '지출'), part = s => won(total(mine.filter(r => r.scope === s), '지출'));
-  return `<div class="person bar"><span class="row"><b class="p${uids().indexOf(u) ? 1 : 0}">${esc(members[u])}</b><span>지출 ${won(e)}원</span></span><i style="width:${exp ? e / exp * 100 : 0}%"></i>
+  return `<div class="person bar of${uids().indexOf(u) ? 1 : 0}"><span class="row"><b class="p${uids().indexOf(u) ? 1 : 0}">${esc(members[u])}</b><span>지출 ${won(e)}원</span></span><i style="width:${exp ? e / exp * 100 : 0}%"></i>
     <span class="meta">${totalScope ? '' : `<span class="nb">공동 ${part('공동')}원</span> · <span class="nb">개인 ${part('개인')}원</span> · `}<span class="nb">수입 ${won(total(mine, '수입'))}원</span></span></div>`;
 }).join('');
 const leftOver = (inc, exp) => `<h3>수입과 남은 돈</h3><p class="row" style="margin:8px 0 0"><span>수입 ${won(inc)}원</span><b>남은 돈 ${won(inc - exp)}원</b></p>`;
@@ -482,13 +524,13 @@ function monthHtml(now, last) {
   return bigNumber(exp, compare)
     + '<h3>분류별 지출</h3>' + (exp ? catBars(now, exp, true) + '<p class="meta">분류를 누르면 그 내역만 볼 수 있습니다.</p>' : '<p class="meta">이 달에는 지출이 없습니다.</p>')
     + (filter.who ? `<h3>${esc(members[filter.who])} 입력 내역 ${now.length}건</h3>` + (now.length ? '<ul>' + [...now].sort((a, b) => b.date.localeCompare(a.date) || b.at - a.at).map(r => `
-        <li><div class="row"><b>${esc(r.item || r.cat)}</b><span class="amt">${r.type === '수입' ? '+' : '−'}${won(r.amount)}원</span></div>
-        <div class="meta">${+r.date.slice(5, 7)}월 ${+r.date.slice(8)}일 · ${esc(r.cat)} · ${esc(r.scope)}${r.memo ? ' · ' + esc(r.memo) : ''}</div></li>`).join('') + '</ul>'
+        <li><div class="row"><b>${esc(r.item || r.cat)}</b>${amount(r)}</div>
+        <div class="meta">${+r.date.slice(5, 7)}월 ${+r.date.slice(8)}일 · ${detail(r)}</div></li>`).join('') + '</ul>'
       : '<p class="meta">이 달에 입력한 내역이 없습니다.</p>') : personBars(now, exp))
     + leftOver(inc, exp);
 }
 function yearHtml(now) {
-  if (!now.length) return '<p class="empty">이 해에는 내역이 없습니다.</p>';
+  if (!now.length) return nothing('이 해에는 내역이 없습니다.');
   const exp = total(now, '지출'), inc = total(now, '수입');
   const byMonth = Array.from({ length: 12 }, (_, i) => total(now.filter(r => +r.date.slice(5, 7) === i + 1), '지출'));
   const used = byMonth.filter(Boolean).length, top = Math.max(...byMonth);
@@ -506,8 +548,11 @@ function draw() { drawForm(); drawList(); drawTab(); }
 function go(t) { tab = t; drawTab(); scrollTo(0, 0); }
 
 let timer;
-function toast(text, undo) {
+function toast(text, undo, saved) {
   const [s, b] = $('toast').children;
+  $('toast').querySelector('.pig')?.remove();
+  $('toast').classList.toggle('out', saved === 'out');
+  if (saved) $('toast').insertAdjacentHTML('beforeend', pig(saved === 'in' ? 'happy' : '', true)); // 수입은 동전이 들어가고, 지출은 나온다
   s.textContent = text; b.hidden = !undo;
   b.onclick = () => { $('toast').hidden = true; undo(); };
   $('toast').hidden = false;
@@ -583,7 +628,7 @@ $('form').addEventListener('submit', async e => {
   if (me?.uid !== uid) return;
   f = blank(); drawForm();
   if (month !== data.date.slice(0, 7)) { month = data.date.slice(0, 7); listen(); }
-  toast(editing ? '고쳤습니다.' : `${won(data.amount)}원을 저장했습니다.`);
+  toast(editing ? '고쳤습니다.' : `${won(data.amount)}원을 저장했습니다.`, null, !editing && (data.type === '수입' ? 'in' : 'out'));
   if (editing) go('list'); else document.activeElement.blur();
 });
 $('cancel').onclick = () => { if (busy) return; f = blank(); fail(''); drawForm(); go('list'); };
