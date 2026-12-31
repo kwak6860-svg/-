@@ -615,7 +615,7 @@ function drawList() {
     .sort((a, b) => b.date.localeCompare(a.date) || b.at - a.at);
   const inc = total(show, '수입'), exp = total(show, '지출');
   const m2 = money(show), both = filter.who === '공동';
-  $('sum').innerHTML = [[both ? '넣은 돈' : '수입', both ? inc + m2.put : inc], ['지출', exp], ['남은 돈', m2.left]].map(([t, n], i) => `<div><span>${t}</span><b${i ? '' : ' class="plus"'}>${rows ? won(n) : '…'}</b></div>`).join('');
+  $('sum').innerHTML = [[both ? '넣은 돈' : '수입', both ? inc + m2.put : inc], ['지출', exp], both ? ['지금 잔액', potRows && potSum(potRows)] : ['남은 돈', m2.left - (filter.cat ? m2.old : 0)]].map(([t, n], i) => `<div><span>${t}</span><b${i ? '' : ' class="plus"'}>${!rows || n == null ? (potBad ? '—' : '…') : n < 0 ? '−' + won(-n) : won(n)}</b></div>`).join('');
   $('sumNote').innerHTML = both ? '' : keys(m2); $('sumNote').hidden = both || !(m2.save || m2.put);
 
   if (!show.length) {
@@ -646,20 +646,22 @@ const personBars = (list, exp) => filter.who ? '' : '<div class="persons">' + [.
   return `<div class="person bar${both ? ' ofPot' : ' of' + k}"><span class="row"><b${both ? '' : ` class="p${k}"`}>${both ? piggy + '데이트 통장' : esc(members[u])}</b><span>지출 ${won(e)}원</span></span><i style="width:${exp ? e / exp * 100 : 0}%"></i>
     ${more ? `<span class="meta">${more}</span>` : ''}</div>`;
 }).join('') + '</div>';
-// 지출, 저축, 데이트 통장을 나눠 센다. 공동 지출은 데이트 통장에서 나가므로, 전체에서는 통장에 남은 만큼만 더 뺀다
+// 지출, 저축, 데이트 통장을 나눠 센다. 공동 지출은 데이트 통장에서 나가므로, 전체에서는 통장에 남은 만큼만 더 뺀다.
+// 넣은 돈보다 공동 지출이 많으면(old) 그만큼은 통장에 있던 돈으로 쓴 것이라 수입에서 빼지 않는다
 function money(list) {
   const shared = list.filter(r => r.scope === '공동'), inc = total(list, '수입'), exp = total(list, '지출'), save = total(list, '저축'), put = total(list, '통장');
-  const rest = put + total(shared, '수입') - total(shared, '지출'), pot = Math.max(0, rest);
-  return { inc, exp, save, put, pot, left: filter.who === '공동' ? rest : inc - exp - save - pot };
+  const rest = put + total(shared, '수입') - total(shared, '지출'), pot = Math.max(0, rest), old = filter.who ? 0 : Math.max(0, -rest);
+  return { inc, exp, save, put, pot, old, left: filter.who === '공동' ? rest : inc - exp - save - pot + old };
 }
 const keys = m => [['use', '지출', m.exp], ['save', '저축', m.save], ['pot', '데이트', m.pot]].map(([c, t, n], i) => n || !i ? `<span class="nb">${c === 'pot' ? piggy : `<i class="${c}"></i>`}${t} ${won(n)}원</span>` : '').join('');
+const oldNote = m => m.old ? `<p class="meta">지출 중 ${won(m.old)}원은 데이트 통장에 있던 돈으로 써서 수입에서 빼지 않았습니다.</p>` : '';
 function leftOver(now) {
   const m = money(now), moved = m.save || m.put;
   if (filter.who === '공동') return potNow(now);
   if (!m.inc) return moved ? `<p class="meta key one">${keys(m)}</p>` : '';
   const over = m.left < 0, w = n => `style="width:${n / m.inc * 100}%"`;
-  return `<div class="left${over ? ' over' : ''}">${over ? '<i style="width:100%"></i>' : `<i class="use" ${w(m.exp)}></i><i class="save" ${w(m.save)}></i><i class="pot" ${w(m.pot)}></i>`}</div>
-    <p class="leftText">${over ? `수입 ${won(m.inc)}원보다 <b>${won(-m.left)}원 더 ${moved ? '나감' : '씀'}</b>` : `수입 ${won(m.inc)}원 중 <b>${won(m.left)}원 남음</b>`}</p>${moved ? `<p class="meta key one">${keys(m)}</p>` : ''}`;
+  return `<div class="left${over ? ' over' : ''}">${over ? '<i style="width:100%"></i>' : `<i class="use" ${w(m.exp - m.old)}></i><i class="save" ${w(m.save)}></i><i class="pot" ${w(m.pot)}></i>`}</div>
+    <p class="leftText">${over ? `수입 ${won(m.inc)}원보다 <b>${won(-m.left)}원 더 ${moved ? '나감' : '씀'}</b>` : `수입 ${won(m.inc)}원 중 <b>${won(m.left)}원 남음</b>`}</p>${moved ? `<p class="meta key one">${keys(m)}</p>` : ''}${oldNote(m)}`;
 }
 // ── 데이트 통장: 지금까지 넣은 돈에서 공동 지출을 뺀다. 공동 탭이나 설정을 처음 열 때 불러온다 ──
 // 실제 잔액과 맞추려고 더하거나 뺀 금액은 "pot_내 번호" 문서 하나에 두고, 내역과 합계에는 넣지 않는다
@@ -667,7 +669,7 @@ const notPot = r => !r.id.startsWith('pot_'), myPot = () => 'pot_' + me.uid;
 function listenPot() {
   if (stopPot || !me) return;
   potBad = false;
-  stopPot = onSnapshot(query(collection(db, 'entries'), where('scope', '==', '공동')), snap => { potRows = snap.docs.map(read); drawTotal(); drawPot(); }, () => { stopPot = null; potBad = true; drawTotal(); drawPot(); });
+  stopPot = onSnapshot(query(collection(db, 'entries'), where('scope', '==', '공동')), snap => { potRows = snap.docs.map(read); drawList(); drawPot(); }, () => { stopPot = null; potBad = true; drawList(); drawPot(); });
 }
 const potSum = list => list.filter(r => r.date <= today()).reduce((s, r) => s + (kind(r) === '지출' ? -r.amount : r.amount), 0);
 const signed = n => `${n < 0 ? '−' : ''}${won(Math.abs(n))}원`;
