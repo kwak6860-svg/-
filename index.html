@@ -15,7 +15,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#fff,#17150f);--ink:light-dark(#1c1a14,#f6f1e2);--sub:light-dark(#625d4e,#b9b29c);
 --line:light-dark(#e4dfd0,#3a3628);--soft:light-dark(#f6f3e9,#25221a);
---top:light-dark(#ffd43b,#3d3208);--a:light-dark(#1d4ed8,#9db8ff);--b:light-dark(#c2255c,#ff9dbd);
+--top:light-dark(#ffd43b,#3d3208);--a:light-dark(#2563eb,#8fb4ff);--b:light-dark(#dc2626,#ff8f87);
 --key:light-dark(#ffe27a,#7d6512);--keylight:light-dark(#fff6d1,#a18625);--keyside:light-dark(#a87b00,#231c04);--keydown:light-dark(#eb9f00,#c78a00);
 --cap:light-dark(#fffdf6,#48422f);--caplight:light-dark(#fff,#655e45);--capside:light-dark(#cfc7ae,#2b2619);--save:light-dark(#ffd43b,#96790f);
 --bar:light-dark(#e39a00,#ffd43b);--plus:light-dark(#1b7a3d,#86d9a0);--bad:light-dark(#b42318,#ffa69c)}
@@ -60,7 +60,7 @@ form{display:grid;gap:18px}
 .quick{margin-top:10px;justify-content:flex-end}
 .quick button{padding:0 11px;font-size:15px}
 .chips{gap:10px 8px}
-.chips button{padding:0 14px}
+.chips button{padding:0 14px}#cat button{padding:0 11px;min-height:38px}
 /* 입체 버튼: 두께가 있고, 고른 것은 눌린 채 진한 노란색 */
 .chips button,.seg button,.quick button,.month button,#cancel,#gate .plain,.main{margin-bottom:4px;border-radius:12px;background:var(--cap);-webkit-user-select:none;user-select:none;
   box-shadow:inset 0 0 0 1px var(--line),inset 0 2px 0 var(--caplight),0 4px 0 var(--capside),0 6px 7px #0002;transition:transform .2s cubic-bezier(.2,.8,.3,1),box-shadow .2s cubic-bezier(.2,.8,.3,1),background .2s ease-out}
@@ -156,7 +156,7 @@ h1 .pig{position:absolute;left:0;bottom:-14px;width:60px;height:52px;overflow:hi
 .big+p{margin:4px 0 0;color:var(--sub)}
 .bar{display:block;width:100%;padding:10px 0;text-align:left}
 .bar .row span:last-child{white-space:nowrap}
-.bar i{display:block;height:10px;margin-top:6px;border-radius:0 4px 4px 0;background:var(--bar);min-width:2px}
+.bar i{display:block;height:10px;margin-top:6px;border-radius:5px;background:var(--bar);min-width:2px}
 .bar small{font-size:14px;color:var(--sub)}
 #tHint{margin:8px 0 0}
 .link{margin-top:24px;padding:0;font-size:15px;text-decoration:underline;text-underline-offset:3px}
@@ -173,28 +173,34 @@ dialog::backdrop{background:#0007}
 #cfgClose{margin-right:-10px;padding:0 10px;font-size:15px;color:var(--sub)}
 .left{height:12px;margin:14px 0 6px;border-radius:6px;background:var(--line);overflow:hidden}.left i{display:block;height:100%;background:var(--keydown)}.left.over i{background:var(--bad)}
 #total .leftText{margin:0 0 6px}.leftText+p{margin:0;color:var(--sub)}.over+.leftText b{color:var(--bad)}
+.left{display:flex}.left i{flex:none}.use{background:var(--keydown)!important}.save{background:#4cc9f0!important}.pot{background:light-dark(#ff9db5,#c4637c)!important}
+.leftText+.key+p{margin:0;color:var(--sub)}#potForm{display:block}#potForm .main{width:auto;flex:none}
+.leftText+.key,#total .key{margin:0 0 8px;color:var(--sub)}
+.potRow{display:flex;gap:8px;margin-top:10px;align-items:flex-start}.potRow .field{flex:1;font-size:16px}.potRow .main{padding:0 14px;font-weight:700}
 /* 달력 */
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px 2px;margin:8px 0}
 .wk{text-align:center;font-size:13px;color:var(--sub)}
-.cell{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;min-height:54px;padding:4px 0;border-radius:10px;line-height:1.3}
+.cell{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;min-height:54px;padding:4px 0;border-radius:10px;line-height:1.3}
 .cell b{font-size:15px;font-weight:400;color:var(--sub)}
 button.cell b{font-weight:700;color:var(--ink)}
 .cell.today b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .cell[aria-pressed=true]{background:var(--key)}
 .dots{display:flex;gap:2px}
 .key{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 8px}.key i{display:inline-block;margin-right:5px}
-:is(.dots,.key) i,.by>i{width:8px;height:8px;border-radius:50%;background:light-dark(#f5b400,#ffd43b)}
-:is(.dots,.key,.by) .of0{background:var(--a)}:is(.dots,.key,.by) .of1{background:var(--b)}:is(.dots,.key) .got{background:var(--plus)}
-.by{position:relative;padding-left:20px}.by>i{position:absolute;left:0;top:20px;width:10px;height:10px}
+:is(.dots,.key) i,.by>i{width:9px;height:9px;border-radius:50%;background:light-dark(#ffb700,#ffd43b)}.cell[aria-pressed=true] .dots i{box-shadow:0 0 0 1.5px var(--bg)}
+:is(.dots,.key,.by) .of0{background:var(--a)}:is(.dots,.key,.by) .of1{background:var(--b)}:is(.dots,.key) .got{background:light-dark(#0a9d63,#5fe0a0)}
+.by{position:relative;padding-left:20px}.piggy{display:inline-block;width:14px;height:13px;margin-right:4px;vertical-align:-1px}.piggy .pig{width:100%;height:100%}.cell .piggy{position:absolute;left:calc(50% + 9px);top:2px;margin:0}.by>.piggy{position:absolute;left:-2px;top:18px}
+.one{flex-wrap:nowrap;justify-content:flex-start;gap:0 12px;font-size:clamp(11px,3.35vw,13px);letter-spacing:-.03em}.one .nb{flex:none}.one:has(.nb:nth-child(3)){gap:0 10px}
+.by>i{position:absolute;left:0;top:20px;width:10px;height:10px}
 .persons{margin-top:16px}
 .cell small{font-size:11px;letter-spacing:-.03em;white-space:nowrap}
 #dayList{scroll-margin-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
-.of0 i{background:var(--a)}.of1 i{background:var(--b)}
+.of0 i{background:var(--a)}.of1 i{background:var(--b)}.ofPot>i{background:light-dark(#ff9db5,#c4637c)}.bar i:not([style="width:0%"]){min-width:10px}
 .person{padding:12px 0;border-bottom:1px solid var(--line)}
 
 nav{position:fixed;inset:auto 0 0;display:flex;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav button{flex:1;height:60px;color:var(--sub)}
-nav button[aria-current=page]{color:var(--ink);font-weight:700;box-shadow:inset 0 4px var(--keydown)}
+nav{gap:6px;padding-left:8px;padding-right:8px}nav button{flex:1;height:46px;margin:7px 0;border-radius:14px;color:var(--sub);-webkit-user-select:none;user-select:none;transition:background .2s ease-out,transform .1s}nav button:active{transform:scale(.96)}
+nav button[aria-current=page]{color:var(--ink);font-weight:700;background:var(--key);box-shadow:inset 0 2px 3px #0003,inset 0 -1px 0 #fff6}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(72px + env(safe-area-inset-bottom,0px));max-width:440px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:4px 16px;border-radius:12px;background:var(--ink);color:var(--bg)}
 
 @media(max-width:480px){h1{font-size:20px;white-space:nowrap}header .in{gap:8px}}
@@ -203,12 +209,11 @@ nav button[aria-current=page]{color:var(--ink);font-weight:700;box-shadow:inset 
 header{padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:8px}h1 .pig{bottom:-8px}
 body[data-tab=write] main{padding-top:10px;min-height:calc(100dvh - 60px - env(safe-area-inset-top,0px))}
 #write{display:flex;flex-direction:column}
-#write form{flex:1;gap:10px;align-content:space-between} /* 화면이 크면 남는 자리를 고르게 나눈다 */
+#write form{flex:1;gap:7px;align-content:space-between} /* 화면이 크면 남는 자리를 고르게 나눈다 */
 #write .lab{margin-bottom:3px;line-height:1.3}
 #write .amount{position:relative}#write .amount .lab{position:absolute;left:0;top:16px;margin:0}
 #write .won input{font-size:38px;line-height:1.25;padding-left:44px}
 #write .quick{margin-top:8px}
-#write .catLab{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 #write :is(.chips,.quick) button{min-height:40px}
 #write .field{height:44px}
 #write #scope button{min-height:40px}
@@ -241,11 +246,11 @@ main:not([data-tab=write]) #write,body[data-tab=write] #tWho,main:not([data-tab=
         <div class="won"><input id="amount" inputmode="numeric" autocomplete="off" placeholder="0"><span>원</span></div>
         <div class="quick" id="quick"></div>
       </div>
-      <div><span class="lab catLab">분류</span><div class="chips" id="cat"></div></div>
-      <div><label class="lab" for="item">항목 (비우면 분류 이름으로 저장)</label><input class="field" id="item" maxlength="40" autocomplete="off" placeholder="예: 저녁 장보기"></div>
+      <div><span class="lab catLab">항목</span><div class="chips" id="cat"></div></div>
+      <div><label class="lab" for="item">세부 내역 (비우면 항목 이름으로 저장)</label><input class="field" id="item" maxlength="40" autocomplete="off" placeholder="예: 저녁 장보기"></div>
       <div class="two">
         <div><label class="lab" for="date" id="dateLab">날짜</label><div class="date"><input class="field" id="date" type="date"><span id="dateText" aria-hidden="true"></span></div></div>
-        <div><span class="lab">공동 / 개인</span><div class="seg" id="scope"></div></div>
+        <div id="scopeBox"><span class="lab">공동 / 개인</span><div class="seg" id="scope"></div></div>
       </div>
       <label class="tick" id="everyRow"><input type="checkbox" id="every">고정 지출로 등록</label>
       <div class="foot"><p class="err" id="err" role="alert" hidden></p>
@@ -256,8 +261,9 @@ main:not([data-tab=write]) #write,body[data-tab=write] #tWho,main:not([data-tab=
   <section id="list" aria-label="월별 내역">
     <div class="month"><button data-move="-1" aria-label="이전 달">‹</button><strong class="monthName"></strong><button data-move="1" aria-label="다음 달">›</button></div>
     <div class="sum" id="sum"></div>
+    <p class="meta key one" id="sumNote" hidden></p>
     <div class="filters">
-      <select class="field" id="fCat" aria-label="분류 고르기"></select>
+      <select class="field" id="fCat" aria-label="항목 고르기"></select>
     </div>
     <p class="err" id="storeErr" role="alert" hidden>내역을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요. <button type="button" class="again">다시 시도</button></p>
     <div id="days"></div>
@@ -283,6 +289,9 @@ main:not([data-tab=write]) #write,body[data-tab=write] #tWho,main:not([data-tab=
       <div class="seg" id="alarmPick"></div>
       <p class="err" id="alarmErr" role="alert"></p>
     </div>
+    <form id="potForm"><h3>데이트 통장 잔액 맞추기</h3><p class="meta" id="potState"></p>
+      <div class="potRow"><input class="field" id="potIn" inputmode="numeric" autocomplete="off" placeholder="지금 통장에 있는 금액" aria-label="지금 통장에 있는 금액"><button class="main" id="potSave">맞추기</button></div>
+      <p class="err" id="potErr" role="alert"></p></form>
     <button id="rename" class="link">내 이름 바꾸기</button>
 </div></dialog>
 <div class="toast" id="toast" role="status" hidden><span></span><button hidden>되돌리기</button></div>
@@ -294,7 +303,7 @@ import { getFirestore, collection, doc, setDoc, deleteDoc, writeBatch, onSnapsho
 
 // ── 바꾸기 쉬운 설정 ──────────────────────────
 const CATS = {
-  지출: ['식비', '장보기', '카페·간식', '교통', '주거·공과금', '생활용품', '의료·건강', '문화·여가', '경조사', '기타'],
+  지출: ['식비', '생활비', '교통', '주거', '공과금', '의료·건강', '여가생활', '경조사', '저축', '데이트 통장', '기타'],
   수입: ['월급', '부수입', '용돈', '기타']
 };
 // Firebase 연결 주소. 공개되어도 되는 값이고, 내역은 보안 규칙이 지킨다.
@@ -334,13 +343,20 @@ const pig = (mood = '', coin = false, box = '84 40 344 410') => {
 };
 const nothing = text => `<div class="empty">${pig('sleep', false, '84 40 374 410')}<p>${text}</p></div>`;
 
+// 예전에 긴 이름으로 저장한 내역도 새 이름으로 보여 준다
+const RENAMED = { '카페·간식': '식비', '주거·공과금': '주거', '장보기': '생활비', '생활용품': '생활비', '문화·여가': '여가생활', '문화': '여가생활' };
+const read = d => { const r = { ...d.data(), id: d.id }; return { ...r, cat: RENAMED[r.cat] || r.cat }; };
+// 저축과 데이트 통장에 넣은 돈은 쓴 돈이 아니라 자리를 옮긴 돈이므로 지출에서 뺀다
+const kind = r => r.type === '지출' && r.cat === '저축' ? '저축' : r.type === '지출' && r.cat === '데이트 통장' ? '통장' : r.type;
+const moves = cat => ({ '저축': '개인', '데이트 통장': '공동' })[cat]; // 이 두 항목은 공동/개인이 정해져 있다
+
 // ── 지금 화면의 상태 ──────────────────────────
 // id는 저장할 문서 이름. 미리 정해 두면 다시 눌러도 같은 내역이 두 번 저장되지 않는다.
 const blank = () => ({ id: doc(collection(db, 'entries')).id, editing: false, at: 0, type: '지출', amount: '', cat: '', item: '', date: today(), dateTouched: false, scope: '공동', memo: '', every: false });
-let me = null, members = {}, rows = null, before = [], span = '월간', year = today().slice(0, 4), yearRows = null, yearBad = false, tab = 'write', month = today().slice(0, 7), f = blank(), busy = false, day = today(), fixed = [], paid = null, openDay = '', catOpen = false, monOpen = true, fixedOpen = false;
+let me = null, members = {}, rows = null, before = [], span = '월간', year = today().slice(0, 4), yearRows = null, yearBad = false, tab = 'write', month = today().slice(0, 7), f = blank(), busy = false, day = today(), fixed = [], paid = null, openDay = '', catOpen = false, monOpen = true, fixedOpen = false, potRows = null, potBad = false, potBusy = false, stopPot = null;
 const filter = { who: '', cat: '' };
 // 맨 위 버튼: 사람을 고르면 그 사람의 개인 내역만, '공동'은 둘의 공동 내역, ''는 전체
-const seen = r => !filter.who || (filter.who === '공동' ? r.scope === '공동' : r.uid === filter.who && r.scope === '개인');
+const seen = r => !filter.who || (filter.who === '공동' ? r.scope === '공동' : r.uid === filter.who && (r.scope === '개인' || kind(r) === '통장'));
 const person = () => members[filter.who]; // 전체나 공동을 볼 때는 비어 있다
 
 $('peek').outerHTML = pig('', true, '84 50 344 298'); // 위쪽 띠에서 고개를 내민 돼지
@@ -392,7 +408,7 @@ function askName() {
   };
 }
 onAuthStateChanged(auth, user => {
-  stopMembers?.(); stopRows?.(); stopYear?.(); stopFixed?.(); stopPaid?.(); stopMembers = stopRows = stopYear = stopFixed = stopPaid = null; fixed = []; paid = null;
+  stopMembers?.(); stopRows?.(); stopYear?.(); stopFixed?.(); stopPaid?.(); stopMembers = stopRows = stopYear = stopFixed = stopPaid = null; fixed = []; paid = null; stopPot?.(); stopPot = potRows = null;
   me = user; members = {}; rows = null; f = blank(); fail('');
   filter.who = filter.cat = ''; before = []; span = '월간'; yearRows = null;
   $('who').hidden = !user;
@@ -406,7 +422,21 @@ onAuthStateChanged(auth, user => {
   }, showProblem);
 });
 $('rename').onclick = askName;
-$('gear').onclick = () => { drawAlarm(); $('cfg').showModal(); };
+$('gear').onclick = () => { drawAlarm(); $('potIn').value = ''; $('potErr').textContent = ''; listenPot(); drawPot(); $('cfg').showModal(); };
+$('potIn').oninput = () => { const n = $('potIn').value.replace(/\D/g, '').slice(0, 9); $('potIn').value = n && won(+n); };
+$('potForm').onsubmit = async e => {
+  e.preventDefault();
+  const typed = $('potIn').value.replace(/\D/g, ''); if (!potRows || potBusy) return;
+  if (!typed) { $('potErr').textContent = '금액을 적어 주세요. 비어 있으면 0을 적습니다.'; return; }
+  const diff = +typed - potSum(potRows.filter(r => r.id !== myPot())), ref = doc(db, 'entries', myPot());
+  if (Math.abs(diff) > 999999999) { $('potErr').textContent = '금액이 너무 큽니다.'; return; }
+  potBusy = true; $('potErr').textContent = ''; drawPot();
+  try {
+    await send(() => diff ? setDoc(ref, { uid: me.uid, type: diff > 0 ? '수입' : '지출', amount: Math.abs(diff), cat: '통장 맞추기', item: '', date: today(), scope: '공동', memo: '', at: Date.now() }) : potRows.some(r => r.id === myPot()) ? deleteDoc(ref) : Promise.resolve());
+    $('cfg').close(); toast('데이트 통장 잔액을 맞췄습니다.');
+  } catch (x) { $('potErr').textContent = why(x); }
+  potBusy = false; drawPot();
+};
 $('cfgClose').onclick = () => $('cfg').close();
 $('cfg').onclick = e => { if (e.target === $('cfg')) $('cfg').close(); }; // 창 바깥을 누르면 닫힌다
 $('logout').onclick = () => signOut(auth);
@@ -417,7 +447,7 @@ function listen() {
   stopRows?.(); rows = null; $('storeErr').hidden = true; drawList();
   stopRows = onSnapshot(query(collection(db, 'entries'), where('date', '>=', shift(month, -1) + '-01'), where('date', '<=', month + '-31')),
     snap => {
-      const all = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+      const all = snap.docs.map(read).filter(notPot);
       rows = all.filter(r => r.date.startsWith(month)); before = all.filter(r => !r.date.startsWith(month)); $('storeErr').hidden = true; drawList(); },
     () => { rows = []; $('storeErr').hidden = false; drawList(); });
 }
@@ -426,7 +456,7 @@ function listenYear() {
   stopYear?.(); stopYear = null; yearRows = null; yearBad = false; drawTotal();
   if (span !== '연간') return;
   stopYear = onSnapshot(query(collection(db, 'entries'), where('date', '>=', year + '-01-01'), where('date', '<=', year + '-12-31')),
-    snap => { yearRows = snap.docs.map(d => ({ ...d.data(), id: d.id })); drawTotal(); },
+    snap => { yearRows = snap.docs.map(read).filter(notPot); drawTotal(); },
     () => { yearBad = true; drawTotal(); });
 }
 // 서버에 저장될 때까지 기다린다. 10초가 넘으면 알려 준다.
@@ -446,7 +476,7 @@ const FIXED_MAX = 30, paidId = (id, m) => id + '_' + m;
 function listenFixed() {
   stopFixed?.();
   stopFixed = onSnapshot(query(collection(db, 'fixed'), where('uid', '==', me.uid)), snap => {
-    fixed = snap.docs.map(d => ({ ...d.data(), id: d.id })).sort((a, b) => a.day - b.day); listenPaid();
+    fixed = snap.docs.map(read).sort((a, b) => a.day - b.day); listenPaid();
   }, () => {});
 }
 // 이번 달에 이미 넣은 것이 무엇인지 지켜본다
@@ -555,7 +585,7 @@ const order = () => uids().sort((a, b) => (b === me.uid) - (a === me.uid)); // �
 function drawForm() {
   picks('type', same(['지출', '수입']), f.type);
   picks('cat', same(CATS[f.type]), f.cat);
-  picks('scope', same(['공동', '개인']), f.scope);
+  picks('scope', same(['공동', '개인']), f.scope); $('scopeBox').style.visibility = moves(f.cat) ? 'hidden' : '';
   $('amount').value = f.amount ? won(+f.amount) : '';
   for (const k of ['item', 'date']) if ($(k).value !== f[k]) $(k).value = f[k];
   drawDate();
@@ -569,22 +599,24 @@ function drawForm() {
   drawFixed();
 }
 const drawDate = () => $('dateText').textContent = !f.date ? '날짜 고르기' : f.fixed ? `매달 ${+f.date.slice(8)}일` : f.date.replaceAll('-', '.');
-// 내역 한 줄: 항목을 비웠으면 분류 이름이 두 번 나오지 않게 한다
-const amount = r => `<span class="amt${r.type === '수입' ? ' plus' : ''}">${r.type === '수입' ? '+' : '−'}${won(r.amount)}원</span>`;
-const detail = r => [r.item && r.item !== r.cat && r.cat, r.scope, r.memo].filter(Boolean).map(esc).join(' · ');
-const total = (list, t) => list.reduce((s, r) => s + (r.type === t ? r.amount : 0), 0);
+// 내역 한 줄: 세부 내역을 비웠으면 항목 이름이 두 번 나오지 않게 한다
+const amount = r => `<span class="amt${r.type === '수입' ? ' plus' : ''}">${r.type === '수입' ? '+' : kind(r) === '지출' ? '−' : ''}${won(r.amount)}원</span>`;
+const detail = r => [r.item && r.item !== r.cat && r.cat, !moves(r.cat) && r.scope, r.memo].filter(Boolean).map(esc).join(' · ');
+const total = (list, t) => list.reduce((s, r) => s + (kind(r) === t ? r.amount : 0), 0);
 function drawList() {
   const [y, m] = month.split('-');
   document.querySelectorAll('.monthName').forEach(x => x.textContent = `${y}년 ${+m}월`);
   drawTotal();
   const all = [...new Set([...CATS.지출, ...CATS.수입])];
-  $('fCat').innerHTML = '<option value="">모든 분류</option>' + all.map(c => `<option>${esc(c)}</option>`).join('');
+  $('fCat').innerHTML = '<option value="">모든 항목</option>' + all.map(c => `<option>${esc(c)}</option>`).join('');
   $('fCat').value = filter.cat;
 
   const show = (rows || []).filter(r => seen(r) && (!filter.cat || r.cat === filter.cat))
     .sort((a, b) => b.date.localeCompare(a.date) || b.at - a.at);
   const inc = total(show, '수입'), exp = total(show, '지출');
-  $('sum').innerHTML = [['수입', inc], ['지출', exp], ['남은 돈', inc - exp]].map(([t, n]) => `<div><span>${t}</span><b${t === '수입' ? ' class="plus"' : ''}>${rows ? won(n) : '…'}</b></div>`).join('');
+  const m2 = money(show), both = filter.who === '공동';
+  $('sum').innerHTML = [[both ? '넣은 돈' : '수입', both ? inc + m2.put : inc], ['지출', exp], ['남은 돈', m2.left]].map(([t, n], i) => `<div><span>${t}</span><b${i ? '' : ' class="plus"'}>${rows ? won(n) : '…'}</b></div>`).join('');
+  $('sumNote').innerHTML = both ? '' : keys(m2); $('sumNote').hidden = both || !(m2.save || m2.put);
 
   if (!show.length) {
     $('days').innerHTML = $('storeErr').hidden ? (!rows ? '<p class="empty">불러오는 중입니다…</p>' : nothing(rows.length ? '고른 조건에 맞는 내역이 없습니다.' : '이 달에는 아직 내역이 없습니다.')) : '';
@@ -609,13 +641,52 @@ const catBars = (list, exp, tap) => {
 };
 // 전체에서만: 각자의 개인 지출과 공동 지출. 세 줄을 더하면 쓴 돈이 된다
 const personBars = (list, exp) => filter.who ? '' : '<div class="persons">' + [...order(), '공동'].map(u => {
-  const both = u === '공동', mine = list.filter(r => both ? r.scope === '공동' : r.uid === u && r.scope === '개인'), e = total(mine, '지출'), inc = total(mine, '수입'), k = uids().indexOf(u) ? 1 : 0;
-  return `<div class="person bar${both ? '' : ' of' + k}"><span class="row"><b${both ? '' : ` class="p${k}"`}>${both ? '공동' : esc(members[u])}</b><span>지출 ${won(e)}원</span></span><i style="width:${exp ? e / exp * 100 : 0}%"></i>
-    ${inc ? `<span class="meta">수입 ${won(inc)}원</span>` : ''}</div>`;
+  const both = u === '공동', mine = list.filter(r => both ? r.scope === '공동' : r.uid === u && r.scope === '개인'), e = total(mine, '지출'), k = uids().indexOf(u) ? 1 : 0;
+  const more = [['수입', total(mine, '수입')], ['저축', total(mine, '저축')], [both ? '넣은 돈' : '데이트', total(both ? mine : list.filter(r => r.uid === u), '통장')]].filter(x => x[1]).map(([t, n]) => `<span class="nb">${t} ${won(n)}원</span>`).join(' · ');
+  return `<div class="person bar${both ? ' ofPot' : ' of' + k}"><span class="row"><b${both ? '' : ` class="p${k}"`}>${both ? piggy + '데이트 통장' : esc(members[u])}</b><span>지출 ${won(e)}원</span></span><i style="width:${exp ? e / exp * 100 : 0}%"></i>
+    ${more ? `<span class="meta">${more}</span>` : ''}</div>`;
 }).join('') + '</div>';
-// 수입이 있을 때만, 그중 얼마를 썼는지 막대로 보여 준다
-const leftOver = (inc, exp) => !inc ? '' : `<div class="left${exp > inc ? ' over' : ''}"><i style="width:${Math.min(100, exp / inc * 100)}%"></i></div><p class="leftText">${exp > inc ? `수입 ${won(inc)}원보다 <b>${won(exp - inc)}원 더 씀</b>` : `수입 ${won(inc)}원 중 <b>${won(inc - exp)}원 남음</b>`}</p>`;
-const bigNumber = (exp, note, inc) => `<p class="lab" style="margin:20px 0 -18px">${person() ? esc(person()) + ' 개인으로 쓴 돈' : filter.who ? '공동으로 쓴 돈' : '쓴 돈'}</p><p class="big">${won(exp)}원</p>${leftOver(inc, exp)}<p>${note}</p>`;
+// 지출, 저축, 데이트 통장을 나눠 센다. 공동 지출은 데이트 통장에서 나가므로, 전체에서는 통장에 남은 만큼만 더 뺀다
+function money(list) {
+  const shared = list.filter(r => r.scope === '공동'), inc = total(list, '수입'), exp = total(list, '지출'), save = total(list, '저축'), put = total(list, '통장');
+  const rest = put + total(shared, '수입') - total(shared, '지출'), pot = Math.max(0, rest);
+  return { inc, exp, save, put, pot, left: filter.who === '공동' ? rest : inc - exp - save - pot };
+}
+const keys = m => [['use', '지출', m.exp], ['save', '저축', m.save], ['pot', '데이트', m.pot]].map(([c, t, n], i) => n || !i ? `<span class="nb">${c === 'pot' ? piggy : `<i class="${c}"></i>`}${t} ${won(n)}원</span>` : '').join('');
+function leftOver(now) {
+  const m = money(now), moved = m.save || m.put;
+  if (filter.who === '공동') return potNow(now);
+  if (!m.inc) return moved ? `<p class="meta key one">${keys(m)}</p>` : '';
+  const over = m.left < 0, w = n => `style="width:${n / m.inc * 100}%"`;
+  return `<div class="left${over ? ' over' : ''}">${over ? '<i style="width:100%"></i>' : `<i class="use" ${w(m.exp)}></i><i class="save" ${w(m.save)}></i><i class="pot" ${w(m.pot)}></i>`}</div>
+    <p class="leftText">${over ? `수입 ${won(m.inc)}원보다 <b>${won(-m.left)}원 더 ${moved ? '나감' : '씀'}</b>` : `수입 ${won(m.inc)}원 중 <b>${won(m.left)}원 남음</b>`}</p>${moved ? `<p class="meta key one">${keys(m)}</p>` : ''}`;
+}
+// ── 데이트 통장: 지금까지 넣은 돈에서 공동 지출을 뺀다. 공동 탭이나 설정을 처음 열 때 불러온다 ──
+// 실제 잔액과 맞추려고 더하거나 뺀 금액은 "pot_내 번호" 문서 하나에 두고, 내역과 합계에는 넣지 않는다
+const notPot = r => !r.id.startsWith('pot_'), myPot = () => 'pot_' + me.uid;
+function listenPot() {
+  if (stopPot || !me) return;
+  potBad = false;
+  stopPot = onSnapshot(query(collection(db, 'entries'), where('scope', '==', '공동')), snap => { potRows = snap.docs.map(read); drawTotal(); drawPot(); }, () => { stopPot = null; potBad = true; drawTotal(); drawPot(); });
+}
+const potSum = list => list.filter(r => r.date <= today()).reduce((s, r) => s + (kind(r) === '지출' ? -r.amount : r.amount), 0);
+const signed = n => `${n < 0 ? '−' : ''}${won(Math.abs(n))}원`;
+function potNow(now) {
+  if (!potRows && !potBad) setTimeout(listenPot);
+  const put = order().map(u => [u, total(now.filter(r => r.uid === u), '통장')]).filter(x => x[1]);
+  // 이번 달(올해)을 볼 때만 막대를 그린다. 전체 = 지금 남은 돈 + 이번에 쓴 돈
+  const live = potRows && (span === '연간' ? year === today().slice(0, 4) : month === today().slice(0, 7));
+  const left = potRows ? potSum(potRows) : 0, used = total(now.filter(r => r.date <= today()), '지출'), all = left + used;
+  const text = potBad ? '데이트 통장 잔액을 불러오지 못했습니다.' : !potRows ? '데이트 통장 잔액을 불러오는 중입니다…'
+    : !live ? `지금 데이트 통장에 <b>${signed(left)} 남음</b>` : left < 0 ? `데이트 통장 ${signed(all)}보다 <b>${won(-left)}원 더 씀</b>` : `데이트 통장 ${signed(all)} 중 <b>${won(left)}원 남음</b>`;
+  return (live ? `<div class="left${left < 0 ? ' over' : ''}"><i class="${left < 0 ? '' : 'pot'}" style="width:${left < 0 ? 100 : all ? used / all * 100 : 0}%"></i></div>` : '') + `<p class="leftText">${piggy}${text}</p>`
+    + `<p class="meta key one">${put.length ? put.map(([u, n]) => `<span class="nb">${esc(members[u])} ${won(n)}원 넣음</span>`).join('') : `${span === '연간' ? '이 해' : '이 달'}에 넣은 돈이 없습니다.`}</p>`;
+}
+function drawPot() {
+  $('potState').textContent = potBad ? '잔액을 불러오지 못했습니다. 설정을 닫았다가 다시 열어 주세요.' : potRows ? `지금 앱에는 ${signed(potSum(potRows))}으로 나옵니다. 실제 금액을 적으면 그 금액에 맞춥니다.` : '불러오는 중입니다…';
+  $('potSave').disabled = !potRows || potBusy;
+}
+const bigNumber = (exp, note, now) => `<p class="lab" style="margin:20px 0 -18px">${person() ? esc(person()) + ' 개인으로 쓴 돈' : filter.who ? '공동으로 쓴 돈' : '쓴 돈'}</p><p class="big">${won(exp)}원</p>${leftOver(now)}<p>${note}</p>`;
 
 function drawTotal() {
   const who = person() || filter.who || '전체', yearly = span === '연간';
@@ -632,12 +703,13 @@ function drawTotal() {
 }
 // 달력: 쓴 날에 점과 금액을 보여 주고, 날짜를 누르면 그날 내역을 아래에 편다
 const short = n => n < 1e5 ? won(n) : `${won(Math.floor(n / 1e3) / 10)}만`;
-// 전체에서는 개인 지출을 사람 색으로, 공동 지출을 노란색으로 나눠 찍는다
+// 점은 전체에서 네 가지(각자 개인 지출, 공동 지출, 저축). 데이트 통장에 넣은 돈은 점 대신 날짜 옆 작은 돼지로 보여 준다
 const dots = list => {
-  const out = list.filter(r => r.type === '지출'), has = u => out.some(r => r.scope === '개인' && r.uid === u);
-  if (filter.who) return out.length ? '<i></i>' : '';
-  return uids().map((u, i) => has(u) ? `<i class="of${i ? 1 : 0}"></i>` : '').join('') + (out.some(r => r.scope === '공동') ? '<i></i>' : '');
+  const out = list.filter(r => kind(r) === '지출'), save = list.some(r => kind(r) === '저축') ? '<i class="save"></i>' : '';
+  if (filter.who) return (out.length ? '<i></i>' : '') + save + (total(list, '수입') ? '<i class="got"></i>' : '');
+  return uids().map((u, i) => out.some(r => r.scope === '개인' && r.uid === u) ? `<i class="of${i ? 1 : 0}"></i>` : '').join('') + (out.some(r => r.scope === '공동') ? '<i></i>' : '') + save;
 };
+const piggy = `<span class="piggy">${pig('', false, '84 130 344 324')}</span>`;
 function calendar(now) {
   const [y, m] = month.split('-').map(Number), days = {};
   for (const r of now) (days[r.date] ||= []).push(r);
@@ -645,16 +717,19 @@ function calendar(now) {
     const d = `${month}-${pad(i + 1)}`, list = days[d], cls = d === today() ? ' today' : '';
     if (!list) return `<div class="cell${cls}"><b>${i + 1}</b></div>`;
     const exp = total(list, '지출'), inc = total(list, '수입');
-    return `<button type="button" class="cell${cls}" data-day="${d}" aria-pressed="${d === openDay}" aria-label="${m}월 ${i + 1}일${exp ? `, 지출 ${won(exp)}원` : ''}${inc ? `, 수입 ${won(inc)}원` : ''}"><b>${i + 1}</b><span class="dots">${dots(list)}${inc ? '<i class="got"></i>' : ''}</span><small${exp ? '' : ' class="plus"'}>${exp ? short(exp) : '+' + short(inc)}</small></button>`;
+    return `<button type="button" class="cell${cls}" data-day="${d}" aria-pressed="${d === openDay}" aria-label="${m}월 ${i + 1}일${exp ? `, 지출 ${won(exp)}원` : ''}${inc ? `, 수입 ${won(inc)}원` : ''}${list.some(r => moves(r.cat)) ? ', 저축이나 통장에 넣은 돈' : ''}"><b>${i + 1}</b>${total(list, '통장') ? piggy : ''}<span class="dots">${dots(list)}</span><small${exp ? '' : ' class="plus"'}>${exp ? short(exp) : inc ? '+' + short(inc) : ''}</small></button>`;
   });
   const list = days[openDay];
   return `<h3>${person() ? esc(person()) + ' 개인' : filter.who || '전체'} 내역 ${now.length}건</h3>
     <div class="cal">${[...'일월화수목금토'].map(w => `<span class="wk">${w}</span>`).join('')}${'<span></span>'.repeat(new Date(y, m - 1, 1).getDay())}${cells.join('')}</div>`
-    + (filter.who || !now.length ? '' : `<p class="meta key">${uids().map((u, i) => `<span class="nb"><i class="of${i ? 1 : 0}"></i>${esc(members[u])}</span>`).join('')}<span class="nb"><i></i>공동</span><span class="nb"><i class="got"></i>수입</span></p>`)
+    + (!now.length ? '' : `<p class="meta key">${[
+      ...(filter.who ? [['', '지출']] : [...uids().map((u, i) => ['of' + (i ? 1 : 0), esc(members[u])]), ['', '공동']]),
+      total(now, '저축') && ['save', '저축'], filter.who && total(now, '수입') && ['got', '수입']
+    ].filter(Boolean).map(([c, t]) => `<span class="nb"><i class="${c}"></i>${t}</span>`).join('')}${total(now, '통장') ? `<span class="nb">${piggy}데이트 통장${filter.who === '공동' ? ` ${won(total(now, '통장'))}원` : ''}</span>` : ''}</p>`)
     + (!list ? `<p class="meta">${now.length ? '점이 있는 날짜를 누르면 그날 내역이 나옵니다.' : '이 달에는 내역이 없습니다.'}</p>`
-      : `<div id="dayList"><div class="day"><span>${m}월 ${+openDay.slice(8)}일 (${'일월화수목금토'[new Date(y, m - 1, +openDay.slice(8)).getDay()]})</span><span>지출 ${won(total(list, '지출'))}원</span></div><ul>` + list.sort((a, b) => b.at - a.at).map(r => `
-        <li${filter.who ? '' : ' class="by"'}>${filter.who ? '' : r.scope === '공동' ? '<i role="img" aria-label="공동"></i>' : `<i class="of${uids().indexOf(r.uid) ? 1 : 0}" role="img" aria-label="${esc(members[r.uid] || '이름 없음')}"></i>`}<div class="row"><b>${esc(r.item || r.cat)}</b>${amount(r)}</div>
-        ${r.item && r.item !== r.cat ? `<div class="meta">${esc(r.cat)}</div>` : ''}</li>`).join('') + '</ul></div>');
+      : `<div id="dayList"><div class="day"><span>${m}월 ${+openDay.slice(8)}일 (${'일월화수목금토'[new Date(y, m - 1, +openDay.slice(8)).getDay()]})</span><span>${total(list, '지출') ? `지출 ${won(total(list, '지출'))}원` : ''}</span></div><ul>` + list.sort((a, b) => b.at - a.at).map(r => `
+        <li${filter.who ? '' : ' class="by"'}>${filter.who ? '' : kind(r) === '통장' ? piggy : kind(r) === '저축' ? '<i class="save"></i>' : r.scope === '공동' ? '<i role="img" aria-label="공동"></i>' : `<i class="of${uids().indexOf(r.uid) ? 1 : 0}" role="img" aria-label="${esc(members[r.uid] || '이름 없음')}"></i>`}<div class="row"><b>${filter.who === '공동' && kind(r) === '통장' ? piggy : ''}${esc(r.item || r.cat)}</b>${amount(r)}</div>
+        ${((t = [r.item && r.item !== r.cat && (person() || kind(r) !== '저축') && r.cat, !person() && moves(r.cat) && `${members[r.uid] || '이름 없음'} ${kind(r) === '저축' ? '저축' : '입금'}`].filter(Boolean).join(' · ')) => t ? `<div class="meta">${esc(t)}</div>` : '')()}</li>`).join('') + '</ul></div>');
 }
 const foldTitle = (id, text, open) => `<h3 class="fold"><button type="button" id="${id}" aria-expanded="${open}">${text}</button></h3>`;
 function monthHtml(now, last) {
@@ -666,10 +741,10 @@ function monthHtml(now, last) {
   const until = isNow ? `지난달 ${+day}일까지` : '전달';
   const compare = !last.length ? '전달 내역이 없어 비교할 수 없습니다.'
     : gap === 0 ? `${until}와 똑같이 썼습니다.` : `${until}보다 ${won(Math.abs(gap))}원 ${gap > 0 ? '더' : '덜'} 썼습니다.`;
-  return bigNumber(exp, compare, inc)
+  return bigNumber(exp, compare, now)
     + personBars(now, exp)
-    + (!exp ? '<h3>분류별 지출</h3><p class="meta">이 달에는 지출이 없습니다.</p>'
-      : foldTitle('foldCat', '분류별 지출', catOpen) + (catOpen ? catBars(now, exp, true) + '<p class="meta">분류를 누르면 그 내역만 볼 수 있습니다.</p>' : ''))
+    + (!exp ? '<h3>항목별 지출</h3><p class="meta">이 달에는 지출이 없습니다.</p>'
+      : foldTitle('foldCat', '항목별 지출', catOpen) + (catOpen ? catBars(now, exp, true) + '<p class="meta">항목을 누르면 그 내역만 볼 수 있습니다.</p>' : ''))
     + calendar(now);
 }
 function yearHtml(now) {
@@ -677,10 +752,10 @@ function yearHtml(now) {
   const exp = total(now, '지출'), inc = total(now, '수입');
   const byMonth = Array.from({ length: 12 }, (_, i) => total(now.filter(r => +r.date.slice(5, 7) === i + 1), '지출'));
   const used = byMonth.filter(Boolean).length, top = Math.max(...byMonth);
-  return bigNumber(exp, used ? `지출이 있는 ${used}개월 평균 ${won(Math.round(exp / used))}원` : '이 해에는 지출이 없습니다.', inc)
+  return bigNumber(exp, used ? `지출이 있는 ${used}개월 평균 ${won(Math.round(exp / used))}원` : '이 해에는 지출이 없습니다.', now)
     + personBars(now, exp) + foldTitle('foldMon', '월별 지출', monOpen) + (!monOpen ? '' : '<div class="months">' + byMonth.map((n, i) => `<button class="bar" data-month="${year}-${pad(i + 1)}"><span>${i + 1}월</span><span>${n ? `<i style="width:${n / top * 100}%"></i>` : ''}</span><span>${n ? won(n) + '원' : '없음'}</span></button>`).join('')
     + '</div><p class="meta">달을 누르면 그 달의 요약을 볼 수 있습니다.</p>')
-    + (exp ? foldTitle('foldCat', '분류별 지출', catOpen) + (catOpen ? catBars(now, exp, false) : '') : '');
+    + (exp ? foldTitle('foldCat', '항목별 지출', catOpen) + (catOpen ? catBars(now, exp, false) : '') : '');
 }
 function drawTab() {
   document.body.dataset.tab = document.querySelector('main').dataset.tab = tab;
@@ -704,8 +779,9 @@ function fail(text) { $('err').textContent = text; $('err').hidden = !text; }
 
 // ── 누르기와 입력 ─────────────────────────────
 const onPick = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (b) fn(b.dataset.v); });
-onPick('type', v => { if (f.type !== v) { f.type = v; f.cat = ''; } drawForm(); });
-onPick('cat', v => { f.cat = f.cat === v ? '' : v; drawForm(); }); // 다시 누르면 취소
+const usual = () => f.type === '수입' ? '개인' : '공동'; // 월급은 개인, 공동 수입은 데이트 통장에 바로 들어간 돈
+onPick('type', v => { if (f.type !== v) { f.type = v; f.cat = ''; f.scope = usual(); } drawForm(); });
+onPick('cat', v => { const was = moves(f.cat); f.cat = f.cat === v ? '' : v; if (moves(f.cat) || was) f.scope = moves(f.cat) || usual(); drawForm(); }); // 다시 누르면 취소
 onPick('scope', v => { f.scope = v; drawForm(); });
 document.addEventListener('touchstart', () => {}, { passive: true }); // 아이폰에서 누르는 순간의 모양이 보이게 한다
 // 손가락이 닿는 순간 눌리고, 떼면 천천히 올라온다
@@ -767,7 +843,7 @@ $('form').addEventListener('submit', async e => {
   if (busy) return;
   if (!f.editing && !f.dateTouched) f.date = today();
   if (!+f.amount) { fail('금액을 입력해 주세요.'); $('amount').focus(); return; }
-  if (!f.cat) { fail('분류를 골라 주세요.'); return; }
+  if (!f.cat) { fail('항목을 골라 주세요.'); return; }
   if (!/^\d{4}-\d\d-\d\d$/.test(f.date)) { fail('날짜를 골라 주세요.'); $('date').focus(); return; }
   fail('');
   const { id, editing, fixed: isFixed } = f, uid = me.uid;
@@ -824,7 +900,7 @@ setInterval(newDay, 60000);
 document.querySelector('nav').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   newDay();
-  if (filter.cat) { filter.cat = ''; drawList(); } // 아래 메뉴로 옮기면 골라 둔 분류를 푼다
+  if (filter.cat) { filter.cat = ''; drawList(); } // 아래 메뉴로 옮기면 골라 둔 항목을 푼다
   go(b.dataset.tab);
 };
 </script>
