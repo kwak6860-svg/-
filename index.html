@@ -174,7 +174,7 @@ dialog::backdrop{background:#0007}
 .left{height:12px;margin:14px 0 6px;border-radius:6px;background:var(--line);overflow:hidden}.left i{display:block;height:100%;background:var(--keydown)}.left.over i{background:var(--bad)}
 #total .leftText{margin:0 0 6px}.leftText+p{margin:0;color:var(--sub)}.over+.leftText b{color:var(--bad)}
 .left{display:flex}.left i{flex:none}.use{background:var(--keydown)!important}.save{background:#4cc9f0!important}.pot{background:light-dark(#ff9db5,#c4637c)!important}
-.leftText+.key+p{margin:0;color:var(--sub)}#potForm{display:block}#potForm .main{width:auto;flex:none}
+.leftText+.key+p{margin:0;color:var(--sub)}#potForm,#tripForm{display:block}:is(#potForm,#tripForm) .main{width:auto;flex:none}
 .leftText+.key,#total .key{margin:0 0 8px;color:var(--sub)}
 .potRow{display:flex;gap:8px;margin-top:10px;align-items:flex-start}.potRow .field{flex:1;font-size:16px}.potRow .main{padding:0 14px;font-weight:700}
 /* 달력 */
@@ -317,6 +317,9 @@ h1{padding-left:96px}#swiss{position:absolute;left:50px;bottom:-12px;width:46px;
     <form id="potForm"><h3>데이트 통장 잔액 맞추기</h3><p class="meta" id="potState"></p>
       <div class="potRow"><input class="field" id="potIn" inputmode="numeric" autocomplete="off" placeholder="지금 통장에 있는 금액" aria-label="지금 통장에 있는 금액"><button class="main" id="potSave">맞추기</button></div>
       <p class="err" id="potErr" role="alert"></p></form>
+    <form id="tripForm"><h3>스위스 저축 맞추기</h3><p class="meta" id="tripState"></p>
+      <div class="potRow"><input class="field" id="tripIn" inputmode="numeric" autocomplete="off" placeholder="내가 지금까지 모은 금액" aria-label="내가 스위스용으로 지금까지 모은 금액"><button class="main" id="tripSave">맞추기</button></div>
+      <p class="err" id="tripErr" role="alert"></p></form>
     <button id="rename" class="link">내 이름 바꾸기</button>
 </div></dialog>
 <dialog id="trip" aria-labelledby="tripTitle"><div id="tripBox">
@@ -452,8 +455,8 @@ onAuthStateChanged(auth, user => {
   }, showProblem);
 });
 $('rename').onclick = askName;
-$('gear').onclick = () => { drawAlarm(); $('potIn').value = ''; $('potErr').textContent = ''; listenPot(); drawPot(); $('cfg').showModal(); };
-$('potIn').oninput = () => { const n = $('potIn').value.replace(/\D/g, '').slice(0, 9); $('potIn').value = n && won(+n); };
+$('gear').onclick = () => { drawAlarm(); $('potIn').value = ''; $('potErr').textContent = ''; listenPot(); drawPot(); $('tripIn').value = ''; $('tripErr').textContent = ''; listenTrip(); drawTripForm(); $('cfg').showModal(); };
+for (const id of ['potIn', 'tripIn']) $(id).oninput = () => { const n = $(id).value.replace(/\D/g, '').slice(0, 9); $(id).value = n && won(+n); };
 $('potForm').onsubmit = async e => {
   e.preventDefault();
   const typed = $('potIn').value.replace(/\D/g, ''); if (!potRows || potBusy) return;
@@ -511,13 +514,34 @@ function newStep(done) {
 function listenTrip() {
   if (stopTrip || !me) return;
   tripBad = false;
-  stopTrip = onSnapshot(query(collection(db, 'entries'), where('cat', '==', '스위스')), snap => { const first = !tripRows; tripRows = snap.docs.map(read); drawTrip(first); }, () => { stopTrip = null; tripBad = true; drawTrip(); });
+  stopTrip = onSnapshot(query(collection(db, 'entries'), where('cat', '==', '스위스')), snap => { const first = !tripRows; tripRows = snap.docs.map(read); drawTrip(first); drawTripForm(); }, () => { stopTrip = null; tripBad = true; drawTrip(); drawTripForm(); });
 }
+// 한 사람이 모은 금액. 앱을 쓰기 전에 모은 돈은 설정에서 맞춘 차이를 "trip_내 번호" 문서에 두고, 내역과 이달 저축에는 넣지 않는다
+const myTrip = () => 'trip_' + me.uid;
+const tripSum = (uid, list = tripRows) => list.filter(r => r.uid === uid && r.cat === '스위스' && r.date <= today()).reduce((s, r) => s + (r.type === '지출' ? r.amount : r.id.startsWith('trip_') ? -r.amount : 0), 0);
+let tripBusy = false;
+function drawTripForm() {
+  $('tripState').textContent = tripBad ? '불러오지 못했습니다. 설정을 닫았다가 다시 열어 주세요.' : tripRows ? `지금 앱에는 내가 ${signed(tripSum(me.uid))} 모은 것으로 나옵니다. 실제 금액을 적으면 그 금액에 맞추고, 이달 저축에는 더하지 않습니다.` : '불러오는 중입니다…';
+  $('tripSave').disabled = !tripRows || tripBad || tripBusy;
+}
+$('tripForm').onsubmit = async e => {
+  e.preventDefault();
+  const typed = $('tripIn').value.replace(/\D/g, ''); if (!tripRows || tripBusy) return;
+  if (!typed) { $('tripErr').textContent = '금액을 적어 주세요. 없으면 0을 적습니다.'; return; }
+  const diff = +typed - tripSum(me.uid, tripRows.filter(r => r.id !== myTrip())), ref = doc(db, 'entries', myTrip());
+  if (Math.abs(diff) > 999999999) { $('tripErr').textContent = '금액이 너무 큽니다.'; return; }
+  tripBusy = true; $('tripErr').textContent = ''; drawTripForm();
+  try {
+    await send(() => diff ? setDoc(ref, { uid: me.uid, type: diff > 0 ? '지출' : '수입', amount: Math.abs(diff), cat: '스위스', item: '', date: today(), scope: '개인', memo: '', at: Date.now() }) : tripRows.some(r => r.id === myTrip()) ? deleteDoc(ref) : Promise.resolve());
+    $('cfg').close(); toast('스위스 저축 금액을 맞췄습니다.');
+  } catch (x) { $('tripErr').textContent = why(x); }
+  tripBusy = false; if (me) drawTripForm();
+};
 function drawTrip(party) {
   if (!$('trip').open) return;
   if (!tripRows || tripBad) { $('tripBody').innerHTML = `<p class="meta">${tripBad ? '불러오지 못했습니다. 창을 닫았다가 다시 열어 주세요.' : '불러오는 중입니다…'}</p>`; return; }
-  const list = tripRows.filter(r => r.cat === '스위스' && r.type === '지출' && r.date <= today()), sum = total(list, '저축');
-  const done = Math.min(100, sum / SWISS_GOAL * 100), base = Math.max(sum, SWISS_GOAL), by = uids().map((u, i) => [u, i ? 1 : 0, total(list.filter(r => r.uid === u), '저축')]);
+  const by = uids().map((u, i) => [u, i ? 1 : 0, Math.max(0, tripSum(u))]), sum = by.reduce((s, x) => s + x[2], 0);
+  const done = Math.min(100, sum / SWISS_GOAL * 100), base = Math.max(sum, SWISS_GOAL);
   $('tripBody').innerHTML = `<p id="tripSum">${won(sum)}원</p><p class="lab">목표 ${won(SWISS_GOAL)}원의 ${Math.floor(done)}%</p>
     <div class="road${done >= 100 ? party ? ' leave' : ' arrived' : ''}"><div class="track">${by.map(([, k, n]) => `<i class="of${k}" data-w="${n / base * 100}"></i>`).join('')}</div><div class="rider${party && sum ? ' go' : ''}"><span data-l="${done}">${COUPLE(party && !!sum)}</span></div><div class="gate">${RUNWAY}</div><div class="there" aria-hidden="true">${COUPLE(false)}${FLAG}</div></div>
     <p class="meta key" id="tripWho">${by.map(([u, k, n]) => `<span class="nb"><i class="of${k}"></i>${esc(members[u])} ${won(n)}원</span>`).join('')}</p>
@@ -772,7 +796,7 @@ function leftOver(now) {
 }
 // ── 데이트 통장: 지금까지 넣은 돈에서 공동 지출을 뺀다. 공동 탭이나 설정을 처음 열 때 불러온다 ──
 // 실제 잔액과 맞추려고 더하거나 뺀 금액은 "pot_내 번호" 문서 하나에 두고, 내역과 합계에는 넣지 않는다
-const notPot = r => !r.id.startsWith('pot_'), myPot = () => 'pot_' + me.uid;
+const notPot = r => !/^(pot|trip)_/.test(r.id), myPot = () => 'pot_' + me.uid;
 function listenPot() {
   if (stopPot || !me) return;
   potBad = false;
