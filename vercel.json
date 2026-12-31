@@ -1,13 +1,31 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
-    "api/monthly.js": { "experimentalTriggers": [{ "type": "schedule/v1beta" }] }
+    "api/monthly.js": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    },
+    "api/backup.js": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    }
   },
   "schedules": {
     "monthly-reminder": {
       "schedule": "0 8 7-17 * *",
       "timezone": "Asia/Seoul",
       "function": "api/monthly"
+    },
+    "weekly-backup": {
+      "schedule": "0 4 * * 1",
+      "timezone": "Asia/Seoul",
+      "function": "api/backup"
     }
   }
 }

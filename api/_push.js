@@ -12,11 +12,10 @@ export function start() {
   if (!getApps().length) initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
 }
 
-// uid를 주면 그 사람의 기기에만, 없으면 알림을 켠 모든 기기에 보낸다
-export async function push(tag, uid) {
+// 알림을 켠 모든 기기에 보낸다
+export async function push(tag) {
   start();
-  const devices = getFirestore().collection('devices');
-  const { docs } = await (uid ? devices.where('uid', '==', uid) : devices).get();
+  const { docs } = await getFirestore().collection('devices').get();
   if (!docs.length) return { sent: 0, failed: 0 };
   const { responses } = await getMessaging().sendEach(docs.map(d => ({
     fid: d.id,

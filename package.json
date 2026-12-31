@@ -3,8 +3,8 @@
   "type": "module",
   "dependencies": {
     "@hyunbinseo/holidays-kr": "5.2027.3",
+    "@vercel/blob": "3.0.1",
     "@vercel/schedules": "0.1.0",
-    "firebase-admin": "14.7.0",
-    "jose": "6.3.1"
+    "firebase-admin": "14.7.0"
   }
 }
