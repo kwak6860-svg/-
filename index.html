@@ -978,7 +978,7 @@ $('totalBody').addEventListener('click', e => {
 document.querySelector('main').addEventListener('click', e => { if (e.target.closest('.again')) { listen(); if (span === '연간') listenYear(); } });
 $('fCat').onchange = e => { filter.cat = e.target.value; drawList(); };
 
-$('quick').innerHTML = [[1000, '+1천'], [10000, '+1만'], [50000, '+5만'], [0, '지우기']].map(([n, t]) => `<button type="button" data-v="${n}">${t}</button>`).join('');
+$('quick').innerHTML = [[1000, '+1천'], [5000, '+5천'], [10000, '+1만'], [50000, '+5만'], [0, '지우기']].map(([n, t]) => `<button type="button" data-v="${n}">${t}</button>`).join('');
 onPick('quick', v => { f.amount = +v ? String(Math.min(999999999, +f.amount + +v)) : ''; drawForm(); });
 $('amount').addEventListener('input', e => {
   const el = e.target, after = el.value.slice(el.selectionStart).replace(/\D/g, '').length;
