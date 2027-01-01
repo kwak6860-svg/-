@@ -27,7 +27,7 @@ html,body{overscroll-behavior:none} /* 끝에서 끌어도 화면이 고무줄�
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;min-height:44px;border:0;background:none}
-:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}dialog:focus-visible{outline:0}
 h1{display:flex;align-items:center;gap:10px;font-size:22px;margin:0}
 h2{font-size:18px;margin:0 0 16px}
 
@@ -310,7 +310,7 @@ h1{padding-left:96px}#swiss{position:absolute;left:50px;bottom:-12px;width:46px;
 </main>
 
 <nav hidden><button data-tab="write">입력</button><button data-tab="list">내역</button><button data-tab="total">요약</button></nav>
-<dialog id="cfg" aria-labelledby="cfgTitle"><div id="cfgBox">
+<dialog id="cfg" tabindex="-1" aria-labelledby="cfgTitle"><div id="cfgBox">
     <div class="row"><h2 id="cfgTitle">설정</h2><button id="cfgClose">닫기</button></div>
     <div id="alarm" hidden>
       <h3>월급날 알림</h3>
@@ -326,7 +326,7 @@ h1{padding-left:96px}#swiss{position:absolute;left:50px;bottom:-12px;width:46px;
       <p class="err" id="tripErr" role="alert"></p></form>
     <button id="rename" class="link">내 이름 바꾸기</button>
 </div></dialog>
-<dialog id="trip" aria-labelledby="tripTitle"><div id="tripBox">
+<dialog id="trip" tabindex="-1" aria-labelledby="tripTitle"><div id="tripBox">
     <div class="row"><h2 id="tripTitle"><span class="swissFlag"></span>스위스 신혼여행</h2><button id="tripClose">닫기</button></div>
     <div id="tripBody"></div>
 </div></dialog>
@@ -459,7 +459,9 @@ onAuthStateChanged(auth, user => {
   }, showProblem);
 });
 $('rename').onclick = askName;
-$('gear').onclick = () => { drawAlarm(); $('potIn').value = ''; $('potErr').textContent = ''; listenPot(); drawPot(); $('tripIn').value = ''; $('tripErr').textContent = ''; listenTrip(); drawTripForm(); $('cfg').showModal(); };
+// 창을 열면 첫 버튼에 파란 테두리가 저절로 생기므로, 창 자체를 골라 둔다. 키보드로 옮기면 테두리는 그대로 보인다
+const popup = id => { $(id).showModal(); $(id).focus(); };
+$('gear').onclick = () => { drawAlarm(); $('potIn').value = ''; $('potErr').textContent = ''; listenPot(); drawPot(); $('tripIn').value = ''; $('tripErr').textContent = ''; listenTrip(); drawTripForm(); popup('cfg'); };
 for (const id of ['potIn', 'tripIn']) $(id).oninput = () => { const n = $(id).value.replace(/\D/g, '').slice(0, 9); $(id).value = n && won(+n); };
 $('potForm').onsubmit = async e => {
   e.preventDefault();
@@ -571,7 +573,7 @@ function confetti(big) {
     : paper(16, 0, 130, 150)}</div>`);
   clearTimeout(bitsTimer); bitsTimer = setTimeout(() => $('tripBox').querySelector('.bits')?.remove(), big ? 7500 : 2400);
 }
-$('swiss').onclick = () => { $('trip').showModal(); drawTrip(true); listenTrip(); };
+$('swiss').onclick = () => { popup('trip'); drawTrip(true); listenTrip(); };
 $('tripClose').onclick = () => $('trip').close();
 $('trip').onclick = e => { if (e.target === $('trip')) $('trip').close(); };
 $('logout').onclick = () => signOut(auth);
