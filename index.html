@@ -132,6 +132,18 @@ h1 .pig{position:absolute;left:0;bottom:-14px;width:60px;height:52px;overflow:hi
 @keyframes gulp{40%{transform:translateY(3px) scale(1.06,.94)}}
 @media(prefers-reduced-motion:reduce){.toast .coin,.toast .pig{animation:none}}
 
+/* 여는 화면 */
+#splash,#leap{position:fixed;inset:0;z-index:60}#leap{z-index:62;pointer-events:none}
+#splash i{position:absolute;inset:0 0 auto;height:100%;background:var(--top)}
+#splash p{position:absolute;left:24px;right:24px;top:calc(50% + 96px);margin:0;text-align:center;animation:late .3s 2.5s both}
+#leap>div{position:absolute;left:calc(50% - 70px);top:calc(50% - 110px);width:140px;transform-origin:50% 100%}
+#leap span{display:block;transform-origin:50% 100%;animation:bounce .38s cubic-bezier(.2,.6,.4,1) infinite alternate}
+.opening header{position:relative;z-index:61}header .in{transition:opacity .3s}.opening:not(.leaping) header .in{opacity:0}.opening h1 .pig{visibility:hidden}
+h1 .pig.landed{transform-origin:50% 100%;animation:gulp .35s ease-out}
+@keyframes bounce{from{transform:scale(1.09,.9)}25%{transform:none}to{transform:translateY(-44px)}}
+@keyframes late{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){#leap span,h1 .pig.landed{animation:none}}
+
 /* 고정 지출 */
 #due{margin-bottom:16px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px}
 #due summary{padding:11px 0;font-weight:700;cursor:pointer}
@@ -256,7 +268,29 @@ h1{padding-left:96px}#swiss{position:absolute;left:50px;bottom:-12px;width:46px;
 @media(prefers-reduced-motion:reduce){.track i,.rider span{transition:none}.rider.go .couple{animation:none}.leave .rider,.leave .gate{visibility:hidden}.leave .there{animation:none}.rider.go .coin{display:none}.bits{display:none}}
 </style>
 </head>
-<body>
+<body class="opening">
+<div id="splash" aria-hidden="true"><i></i><p>불러오는 중입니다…</p></div>
+<div id="leap" aria-hidden="true"><div><span></span></div></div>
+<script>
+// ── 돼지 저금통 ── 표정: '' 보통, happy 웃음, sleep 잠
+const pig = (mood = '', coin = false, box = '84 40 344 410') => {
+  const eye = x => mood === 'happy' ? `<path d="M${x - 20} 282q20-30 40 0" class="ln"/>` : mood === 'sleep' ? `<path d="M${x - 20} 272q20 22 40 0" class="ln"/>` : `<circle cx="${x}" cy="276" r="17"/>`;
+  return `<svg class="pig" viewBox="${box}" aria-hidden="true">
+    ${coin ? '<g class="coin"><circle cx="256" cy="126" r="66" fill="#b87f00"/><circle cx="256" cy="120" r="66" fill="#fff1bf"/><circle cx="256" cy="120" r="52" fill="none" stroke="#b87f00" stroke-width="6"/><path d="M228 95l14 45 14-45 14 45 14-45M221 110h70" class="ln" stroke-width="9"/></g>' : ''}
+    <path d="M108 232C88 190 88 140 112 140c30 2 55 18 76 40zM404 232c20-42 20-92-4-92-30 2-55 18-76 40z" fill="#f27a9a"/>
+    <path d="M256 172c100 0 164 60 164 132 0 80-64 140-164 140S92 384 92 304c0-72 64-132 164-132z" fill="#de668a"/>
+    <path d="M256 160c100 0 164 60 164 136 0 76-64 136-164 136S92 372 92 296c0-76 64-136 164-136z" fill="#ffa8bf"/>
+    <path d="M203 183h106" stroke="#1c1a14" stroke-width="14" stroke-linecap="round"/>
+    ${mood === 'happy' ? '<ellipse cx="136" cy="326" rx="24" ry="15" fill="#f9839f"/><ellipse cx="376" cy="326" rx="24" ry="15" fill="#f9839f"/><path d="M232 402q24 18 48 0" class="ln"/>' : ''}
+    <g fill="#1c1a14">${eye(172)}${eye(340)}</g>
+    <ellipse cx="256" cy="336" rx="76" ry="54" fill="#f27a9a"/><ellipse cx="230" cy="336" rx="13" ry="21" fill="#1c1a14"/><ellipse cx="282" cy="336" rx="13" ry="21" fill="#1c1a14"/>
+    ${mood === 'sleep' ? '<g class="zz"><path d="M372 96h34l-34 38h34M424 52h24l-24 28h24" class="ln"/></g>' : ''}</svg>`;
+};
+// ── 여는 화면 ── 불러오는 동안 돼지가 콩콩 뛴다. 준비가 끝나면 module의 enter()가 위쪽 띠로 뛰어 들어가게 한다
+document.querySelector('#leap span').innerHTML = pig('', true, '84 50 344 400');
+const openedAt = performance.now();
+setTimeout(() => { const p = document.querySelector('#splash p'); if (p) p.textContent = '연결이 늦어지고 있습니다. 인터넷을 확인하고 앱을 다시 열어 주세요.'; }, 12000);
+</script>
 <header><div class="in">
   <h1><i id="peek"></i>가계부<button id="gear" aria-label="설정" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" fill-rule="evenodd"><path d="M10.3 4.8L10.6 2.1L13.4 2.1L13.7 4.8L15.9 5.7L18.0 4.0L20.0 6.0L18.3 8.1L19.2 10.3L21.9 10.6L21.9 13.4L19.2 13.7L18.3 15.9L20.0 18.0L18.0 20.0L15.9 18.3L13.7 19.2L13.4 21.9L10.6 21.9L10.3 19.2L8.1 18.3L6.0 20.0L4.0 18.0L5.7 15.9L4.8 13.7L2.1 13.4L2.1 10.6L4.8 10.3L5.7 8.1L4.0 6.0L6.0 4.0L8.1 5.7ZM12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8Z"/></svg></button><button id="swiss" aria-label="스위스 여행 저축 현황" hidden><span class="swissFlag"></span></button></h1>
   <div class="who" id="who" hidden><button id="tWho"><span></span></button><button id="logout">로그아웃</button></div>
@@ -279,7 +313,7 @@ h1{padding-left:96px}#swiss{position:absolute;left:50px;bottom:-12px;width:46px;
       <div><label class="lab" for="item">세부 내역 (비우면 항목 이름으로 저장)</label><input class="field" id="item" maxlength="40" autocomplete="off" placeholder="예: 저녁 장보기"></div>
       <div class="two">
         <div><label class="lab" for="date" id="dateLab">날짜</label><div class="date"><input class="field" id="date" type="date"><span id="dateText" aria-hidden="true"></span></div></div>
-        <div id="scopeBox"><span class="lab">공동 / 개인</span><div class="seg" id="scope"></div></div>
+        <div id="scopeBox"><span class="lab">개인 / 공동</span><div class="seg" id="scope"></div></div>
       </div>
       <label class="tick" id="everyRow"><input type="checkbox" id="every">고정 지출로 등록</label>
       <div class="foot"><p class="err" id="err" role="alert" hidden></p>
@@ -364,20 +398,7 @@ const pad = n => String(n).padStart(2, '0');
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const today = () => ymd(new Date());
 
-// ── 돼지 저금통 ── 표정: '' 보통, happy 웃음, sleep 잠
-const pig = (mood = '', coin = false, box = '84 40 344 410') => {
-  const eye = x => mood === 'happy' ? `<path d="M${x - 20} 282q20-30 40 0" class="ln"/>` : mood === 'sleep' ? `<path d="M${x - 20} 272q20 22 40 0" class="ln"/>` : `<circle cx="${x}" cy="276" r="17"/>`;
-  return `<svg class="pig" viewBox="${box}" aria-hidden="true">
-    ${coin ? '<g class="coin"><circle cx="256" cy="126" r="66" fill="#b87f00"/><circle cx="256" cy="120" r="66" fill="#fff1bf"/><circle cx="256" cy="120" r="52" fill="none" stroke="#b87f00" stroke-width="6"/><path d="M228 95l14 45 14-45 14 45 14-45M221 110h70" class="ln" stroke-width="9"/></g>' : ''}
-    <path d="M108 232C88 190 88 140 112 140c30 2 55 18 76 40zM404 232c20-42 20-92-4-92-30 2-55 18-76 40z" fill="#f27a9a"/>
-    <path d="M256 172c100 0 164 60 164 132 0 80-64 140-164 140S92 384 92 304c0-72 64-132 164-132z" fill="#de668a"/>
-    <path d="M256 160c100 0 164 60 164 136 0 76-64 136-164 136S92 372 92 296c0-76 64-136 164-136z" fill="#ffa8bf"/>
-    <path d="M203 183h106" stroke="#1c1a14" stroke-width="14" stroke-linecap="round"/>
-    ${mood === 'happy' ? '<ellipse cx="136" cy="326" rx="24" ry="15" fill="#f9839f"/><ellipse cx="376" cy="326" rx="24" ry="15" fill="#f9839f"/><path d="M232 402q24 18 48 0" class="ln"/>' : ''}
-    <g fill="#1c1a14">${eye(172)}${eye(340)}</g>
-    <ellipse cx="256" cy="336" rx="76" ry="54" fill="#f27a9a"/><ellipse cx="230" cy="336" rx="13" ry="21" fill="#1c1a14"/><ellipse cx="282" cy="336" rx="13" ry="21" fill="#1c1a14"/>
-    ${mood === 'sleep' ? '<g class="zz"><path d="M372 96h34l-34 38h34M424 52h24l-24 28h24" class="ln"/></g>' : ''}</svg>`;
-};
+// 돼지 그림(pig)은 여는 화면에서도 써야 해서 본문 맨 위에 있다
 const nothing = text => `<div class="empty">${pig('sleep', false, '84 40 374 410')}<p>${text}</p></div>`;
 
 // 예전에 긴 이름으로 저장한 내역도 새 이름으로 보여 준다
@@ -389,7 +410,7 @@ const moves = cat => ({ '저축': '개인', '스위스': '개인', '데이트 �
 
 // ── 지금 화면의 상태 ──────────────────────────
 // id는 저장할 문서 이름. 미리 정해 두면 다시 눌러도 같은 내역이 두 번 저장되지 않는다.
-const blank = () => ({ id: doc(collection(db, 'entries')).id, editing: false, at: 0, type: '지출', amount: '', cat: '', item: '', date: today(), dateTouched: false, scope: '공동', memo: '', every: false });
+const blank = () => ({ id: doc(collection(db, 'entries')).id, editing: false, at: 0, type: '지출', amount: '', cat: '', item: '', date: today(), dateTouched: false, scope: '개인', memo: '', every: false });
 let me = null, members = {}, rows = null, before = [], span = '월간', year = today().slice(0, 4), yearRows = null, yearBad = false, tab = 'write', month = today().slice(0, 7), f = blank(), busy = false, day = today(), fixed = [], paid = null, openDay = '', catOpen = false, monOpen = true, fixedOpen = false, potRows = null, potBad = false, potBusy = false, stopPot = null, tripRows = null, tripBad = false, stopTrip = null;
 const filter = { who: '', cat: '' };
 // 맨 위 버튼: 사람을 고르면 그 사람의 개인 내역만, '공동'은 둘의 공동 내역, ''는 전체
@@ -405,7 +426,31 @@ function gate(html) {
   $('gate').innerHTML = html; $('gate').hidden = false;
   document.querySelector('main').hidden = document.querySelector('nav').hidden = true;
 }
+// 여는 화면을 끝낸다. 한 번만 일어나고, 돼지가 뛰는 동안에도 앱은 바로 누를 수 있다
+let opened = false;
+function enter() {
+  if (opened) return; opened = true;
+  const done = () => { $('splash').remove(); $('leap').remove(); document.body.classList.remove('opening', 'leaping'); };
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return done();
+  setTimeout(() => {
+    const small = document.querySelector('h1 .pig'), to = small.getBoundingClientRect(), jump = document.querySelector('#leap>div'), from = jump.getBoundingClientRect(), hop = jump.firstElementChild;
+    const up = new DOMMatrix(getComputedStyle(hop).transform).m42, k = to.width / from.width, time = 950;
+    const x = to.left + to.width / 2 - from.left - from.width / 2, y = to.top + from.height * k - from.bottom, top = to.bottom - from.bottom - 2;
+    hop.style.animation = 'none'; $('splash').style.pointerEvents = 'none'; $('splash').lastElementChild.remove(); document.body.classList.add('leaping');
+    const play = (el, steps, more) => el.animate(steps, { duration: time, fill: 'both', ...more });
+    play(jump, [
+      { transform: `translateY(${up}px)`, easing: 'ease-in' },
+      { transform: 'scale(1.16,.8)', offset: .2, easing: 'cubic-bezier(.2,.7,.5,1)' },
+      { transform: `translate(${x * .8}px,${top}px) rotate(-14deg) scale(${k * 1.25})`, offset: .74, easing: 'cubic-bezier(.5,0,.9,.6)' },
+      { transform: `translate(${x}px,${y}px) scale(${k})` }]);
+    const cut = `inset(0 0 ${innerHeight - to.bottom}px)`; // 꼭대기에 오르면 띠 아래로는 안 보이게 해서, 띠 안으로 쏙 들어간다
+    play($('leap'), [{ clipPath: 'inset(0)' }, { clipPath: 'inset(0)', offset: .74 }, { clipPath: cut, offset: .74 }, { clipPath: cut }]);
+    play($('splash').firstElementChild, [{ height: innerHeight + 'px' }, { height: document.querySelector('header').offsetHeight + 'px' }], { delay: time * .3, duration: time * .5, easing: 'cubic-bezier(.5,0,.2,1)' });
+    setTimeout(() => { done(); small.classList.add('landed'); }, time);
+  }, Math.max(0, 750 - performance.now() + openedAt));
+}
 function showLogin(problem = '') {
+  enter();
   const inApp = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV/i.test(navigator.userAgent);
   gate(`<h2>둘이 함께 쓰는 가계부</h2><p>허용된 구글 계정으로만 볼 수 있습니다.</p>
     ${inApp ? '<p class="err">지금 열린 앱 안에서는 구글 로그인이 막힐 수 있습니다. 메뉴에서 "다른 브라우저로 열기"를 눌러 크롬이나 사파리로 열어 주세요.</p>' : ''}
@@ -423,6 +468,7 @@ function showLogin(problem = '') {
   });
 }
 function showProblem(e) {
+  enter();
   const denied = e.code === 'permission-denied';
   gate(`<h2>${denied ? '볼 수 없는 계정입니다' : '연결하지 못했습니다'}</h2>
     <p>${denied ? `${esc(me?.email || '')} 계정은 이 가계부에 허용되지 않았습니다.` : `인터넷 연결을 확인하고 다시 시도해 주세요. (${esc(e.code || e.message)})`}</p>
@@ -431,8 +477,9 @@ function showProblem(e) {
   $('out').onclick = () => signOut(auth);
   if (!denied) $('reload').onclick = () => location.reload();
 }
-function openApp() { $('gate').hidden = true; $('gear').hidden = $('swiss').hidden = false; document.querySelector('main').hidden = document.querySelector('nav').hidden = false; }
+function openApp() { enter(); $('gate').hidden = true; $('gear').hidden = $('swiss').hidden = false; document.querySelector('main').hidden = document.querySelector('nav').hidden = false; }
 function askName() {
+  enter();
   const old = members[me.uid];
   gate(`<h2>가계부에 표시할 이름을 정해 주세요</h2><form id="nameForm"><label class="lab" for="name">이름이나 별명 (10자까지)</label>
     <input class="field" id="name" maxlength="10" autocomplete="off"><button class="main">${old ? '저장' : '시작하기'}</button>${old ? '<button type="button" class="plain" id="nameBack">취소</button>' : ''}<p class="err" role="alert"></p></form>`);
@@ -722,7 +769,7 @@ const order = () => uids().sort((a, b) => (b === me.uid) - (a === me.uid)); // �
 function drawForm() {
   picks('type', same(['지출', '수입']), f.type);
   picks('cat', same(CATS[f.type]), f.cat);
-  picks('scope', same(['공동', '개인']), f.scope); $('scopeBox').style.visibility = moves(f.cat) ? 'hidden' : '';
+  picks('scope', same(['개인', '공동']), f.scope); $('scopeBox').style.visibility = moves(f.cat) ? 'hidden' : '';
   $('amount').value = f.amount ? won(+f.amount) : '';
   for (const k of ['item', 'date']) if ($(k).value !== f[k]) $(k).value = f[k];
   drawDate();
@@ -932,9 +979,9 @@ function fail(text) { $('err').textContent = text; $('err').hidden = !text; }
 
 // ── 누르기와 입력 ─────────────────────────────
 const onPick = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (b) fn(b.dataset.v); });
-const usual = () => f.type === '수입' ? '개인' : '공동'; // 월급은 개인, 공동 수입은 데이트 통장에 바로 들어간 돈
-onPick('type', v => { if (f.type !== v) { f.type = v; f.cat = ''; f.scope = usual(); } drawForm(); });
-onPick('cat', v => { const was = moves(f.cat); f.cat = f.cat === v ? '' : v; if (moves(f.cat) || was) f.scope = moves(f.cat) || usual(); drawForm(); }); // 다시 누르면 취소
+const usual = '개인'; // 지출도 수입도 개인이 기본. 공동 지출은 데이트 통장에서 나간 돈, 공동 수입은 통장에 바로 들어간 돈
+onPick('type', v => { if (f.type !== v) { f.type = v; f.cat = ''; f.scope = usual; } drawForm(); });
+onPick('cat', v => { const was = moves(f.cat); f.cat = f.cat === v ? '' : v; if (moves(f.cat) || was) f.scope = moves(f.cat) || usual; drawForm(); }); // 다시 누르면 취소
 onPick('scope', v => { f.scope = v; drawForm(); });
 document.addEventListener('touchstart', () => {}, { passive: true }); // 아이폰에서 누르는 순간의 모양이 보이게 한다
 // 손가락이 닿는 순간 눌리고, 떼면 천천히 올라온다
