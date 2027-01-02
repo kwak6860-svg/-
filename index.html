@@ -134,15 +134,13 @@ h1 .pig{position:absolute;left:0;bottom:-14px;width:60px;height:52px;overflow:hi
 
 /* 여는 화면 */
 #splash,#leap{position:fixed;inset:0;z-index:60}#leap{z-index:62;pointer-events:none}
-#splash i{position:absolute;inset:0 0 auto;height:100%;background:var(--top)}
-#splash p{position:absolute;left:24px;right:24px;top:calc(50% + 96px);margin:0;text-align:center;animation:late .3s 2.5s both}
-#leap>div{position:absolute;left:calc(50% - 70px);top:calc(50% - 110px);width:140px;transform-origin:50% 100%}
-#leap span{display:block;transform-origin:50% 100%;animation:bounce .38s cubic-bezier(.2,.6,.4,1) infinite alternate}
+#splash i{position:absolute;inset:0 0 auto;height:100%;background:var(--top);will-change:transform}
+#splash p{position:absolute;left:24px;right:24px;top:calc(50% + 84px);margin:0;text-align:center;animation:late .3s 2.5s both}
+#leap>*{position:absolute;left:0;top:0;margin:0}#leap>div{width:150px;will-change:transform;transform-origin:50% 100%}#leap>p{left:calc(50% - 88px);top:calc(50% - 74px);width:176px}.bowl{display:block;width:100%;overflow:visible}#leap>b{opacity:0;width:30px;font-size:64px;line-height:1;color:var(--ink);transform-origin:20% 100%}.dash{width:100%;height:100%;overflow:visible}
 .opening header{position:relative;z-index:61}header .in{transition:opacity .3s}.opening:not(.leaping) header .in{opacity:0}.opening h1 .pig{visibility:hidden}
 h1 .pig.landed{transform-origin:50% 100%;animation:gulp .35s ease-out}
-@keyframes bounce{from{transform:scale(1.09,.9)}25%{transform:none}to{transform:translateY(-44px)}}
 @keyframes late{from{opacity:0}}
-@media(prefers-reduced-motion:reduce){#leap span,h1 .pig.landed{animation:none}}
+@media(prefers-reduced-motion:reduce){h1 .pig.landed{animation:none}}
 
 /* 고정 지출 */
 #due{margin-bottom:16px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px}
@@ -270,7 +268,7 @@ h1{padding-left:96px}#swiss{position:absolute;left:50px;bottom:-12px;width:46px;
 </head>
 <body class="opening">
 <div id="splash" aria-hidden="true"><i></i><p>불러오는 중입니다…</p></div>
-<div id="leap" aria-hidden="true"><div><span></span></div></div>
+<div id="leap" aria-hidden="true"><svg class="dash"></svg><div></div><p></p><b>!</b></div>
 <script>
 // ── 돼지 저금통 ── 표정: '' 보통, happy 웃음, sleep 잠
 const pig = (mood = '', coin = false, box = '84 40 344 410') => {
@@ -286,10 +284,84 @@ const pig = (mood = '', coin = false, box = '84 40 344 410') => {
     <ellipse cx="256" cy="336" rx="76" ry="54" fill="#f27a9a"/><ellipse cx="230" cy="336" rx="13" ry="21" fill="#1c1a14"/><ellipse cx="282" cy="336" rx="13" ry="21" fill="#1c1a14"/>
     ${mood === 'sleep' ? '<g class="zz"><path d="M372 96h34l-34 38h34M424 52h24l-24 28h24" class="ln"/></g>' : ''}</svg>`;
 };
-// ── 여는 화면 ── 불러오는 동안 돼지가 콩콩 뛴다. 준비가 끝나면 module의 enter()가 위쪽 띠로 뛰어 들어가게 한다
-document.querySelector('#leap span').innerHTML = pig('', true, '84 50 344 400');
-const openedAt = performance.now();
-setTimeout(() => { const p = document.querySelector('#splash p'); if (p) p.textContent = '연결이 늦어지고 있습니다. 인터넷을 확인하고 앱을 다시 열어 주세요.'; }, 12000);
+// ── 여는 화면 ── 불러오는 동안 아이콘 돼지가 밥을 먹는다. 준비가 끝나면 놀라서 쳐다보고, 뒤돌아 통통 튀며 대각선 위 아이콘 자리로 간다
+const opening = (() => {
+  const n = x => x.toFixed(1), smooth = u => u * u * (3 - 2 * u), ins = u => u * u, outs = u => 1 - (1 - u) * (1 - u), back = u => 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2;
+  // 시간표 [[때, 값, 빠르기], …] 사이를 잇는다
+  const at = (t, k) => { const i = k.findIndex(x => t < x[0]); if (i < 0) return k[k.length - 1][1]; if (!i) return k[0][1]; const [a, v] = k[i - 1], [b, w, ease = smooth] = k[i]; return v + (w - v) * ease((t - a) / (b - a)); };
+  const BOX = '84 50 344 400', PW = 150, PH = PW * 400 / 344;
+  const grain = '<ellipse cx="338" cy="352" rx="7" ry="11" fill="#fff"/>';
+  const faces = {
+    eat: pig('happy', true, BOX),
+    wow: pig('', true, BOX).replace(/<circle cx="(\d+)" cy="276" r="17"\/>/g, '<circle cx="$1" cy="266" r="33" fill="#fff" stroke="#1c1a14" stroke-width="7"/><circle cx="$1" cy="266" r="13"/>').replace('</svg>', `<ellipse cx="256" cy="411" rx="13" ry="14" fill="#8f2f4c"/>${grain}</svg>`),
+    go: pig('', true, BOX)
+  };
+  const line = u => u, glide = u => (1 - Math.cos(Math.PI * u)) / 2, bump = (m, c, w) => Math.abs(m - c) < w ? (1 + Math.cos(Math.PI * (m - c) / w)) / 2 : 0;
+  // 몸은 그대로 두고 얼굴만 옆으로 밀면서 좁혀, 도는 것처럼 보이게 한다. 등 쪽에는 꼬리가 있다 (0 앞, 180 뒤)
+  const split = s => { const i = s.indexOf('<g fill="#1c1a14">'); return [s.slice(0, i), s.slice(i).replace('</svg>', '')]; };
+  const spinner = kind => {
+    const [base, front] = split(faces[kind]);
+    return `${base}<clipPath id="pigBody"><path d="M256 160c100 0 164 60 164 136 0 76-64 136-164 136S92 372 92 296c0-76 64-136 164-136z"/></clipPath><g clip-path="url(#pigBody)"><g class="front">${front}</g></g>`
+      + '<g class="rear"><g class="tail" fill="none" stroke-linecap="round"><path d="M262 342c-38 8-66-22-48-50 18-27 66-22 72 8 5 27-30 42-46 22-10-14 2-30 18-24" stroke="#c9587b" stroke-width="15"/></g><path d="M222 404q34-6 34-30q0 24 34 30" fill="none" stroke="#e9809f" stroke-width="9" stroke-linecap="round"/></g></svg>';
+  };
+  const spin = (deg, wag) => {
+    const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a) * 158;
+    for (const [q, x, w] of [['.front', s, c], ['.rear', -s, -c]]) { const g = body.querySelector(q); g.style.display = w > .03 ? '' : 'none'; if (w > .03) g.setAttribute('transform', `translate(${n(256 + x)} 0) scale(${w.toFixed(3)} 1) translate(-256 0)`); }
+    body.querySelector('.tail').setAttribute('transform', `rotate(${n(wag)} 262 342)`);
+  };
+  const bowl = (t, burst) => `<svg class="bowl" viewBox="-60 -90 120 92">${(burst < 0 ? [0, 1, 2, 3].map(i => { const u = (t * 2 + i / 4) % 1; return [(i - 1.5) * 15 * (1 + u), -34 - 60 * u * (1 - u), 1 - u]; }) : [-50, -34, -14, 12, 32, 52].map((x, i) => [x * outs(burst), -34 - (150 + i % 3 * 50) * burst * (1 - burst), 1 - burst * burst])).map(([x, y, o]) => `<ellipse cx="${n(x)}" cy="${n(y)}" rx="1.700" ry="2.600" fill="#fff" opacity="${n(Math.max(0, o))}"/>`).join('')}<ellipse cy="0" rx="38" ry="2.500" fill="rgba(90,60,0,.16)"/><path d="M-27-25q2-17 27-17t27 17z" fill="#fff"/><path d="M-15-32q3-4 6 0M0-36q3-4 6 0M9-29q3-4 6 0" fill="none" stroke="#d9d3c0" stroke-width="2" stroke-linecap="round"/><path d="M-33-26h66q-3 22-18 26h-30q-15-4-18-26z" fill="#5c8df6"/><path d="M-33-26h66l-1 6h-64z" fill="#86abfa"/></svg>`;
+  const $leap = document.getElementById('leap'), $splash = document.getElementById('splash'), body = $leap.children[1], dish = $leap.children[2], mark = $leap.children[3], dash = $leap.children[0];
+  const began = performance.now(), W = innerWidth, H = innerHeight, X = W / 2, Y = H / 2 + 50, EAT = 500, TOTAL = 2100;
+  let go = 0, low = 0, end = null, to = null, skip = false, over = false, face = '';
+  const wear = f => { if (f !== face) body.innerHTML = (face = f) === 'eat' ? faces.eat : spinner(f); };
+  // 발 가운데가 (x, y)에 오게 놓는다.
+  const put = (x, y, k, turn, sx, sy) => { body.style.transform = `translate(${n(x - PW / 2)}px,${n(y - PH)}px) rotate(${n(turn)}deg) scale(${(k * sx).toFixed(3)},${(k * sy).toFixed(3)})`; };
+  function frame(now) {
+    if (over) return;
+    if (!go || now < go) {
+      const t = (now - began) / 1000, bite = Math.sin(t / .5 * 2 * Math.PI); low = (1 + bite) / 2;
+      wear('eat'); put(X, Y + 4 + 15 * low, 1, 2.5 * Math.sin(t * 2 * Math.PI), 1 + .05 * low, 1 - .07 * low);
+      dish.innerHTML = bowl(t, -1);
+    } else {
+      const m = (now - go) / 1000; if (now - go >= TOTAL) return finish();
+      // 초: 0~0.5 놀라서 쳐다보기, ~0.78 뒤돌기, 그다음 세 번 통통 튀는 동안 멈추지 않고 미끄러지듯 멀어진다
+      const HOPS = [[.78, 1.19, 64], [1.19, 1.6, 54], [1.6, 2.05, 56]], p = at(m, [[.76, 0], [2.05, 1, glide]]), ground = Y + (to.y - Y) * p;
+      const h = HOPS.reduce((a, [b, e, top]) => { const u = (m - b) / (e - b); return u > 0 && u < 1 ? top * 4 * u * (1 - u) : a; }, 0);
+      const x = X + (to.x - X) * p + 1.8 * Math.sin(m * 62) * bump(m, .3, .18), k = Math.pow(to.k, p);
+      const y = m < .78 ? at(m, [[0, Y + 4 + 15 * low], [.17, Y - 50, outs], [.36, Y - 38], [.5, Y - 38], [.61, Y - 48], [.76, Y, ins]]) : ground - h;
+      const flat = bump(m, .77, .1) + .8 * bump(m, 1.19, .1) + .7 * bump(m, 1.6, .1) - .45 * (bump(m, .95, .15) + bump(m, 1.36, .15) + bump(m, 1.76, .15)); // 땅에 닿으면 납작, 뛰면 길쭉
+      wear(m < 1.1 ? 'wow' : 'go'); spin(at(m, [[.48, 0], [.76, 180], [1.58, 180], [1.92, 360]]), 13 * Math.sin(m * 17));
+      put(x, y, k, m < .78 ? 0 : -7 * Math.sin((m - .78) / 1.27 * 3 * Math.PI) * (1 - p), at(m, [[0, 1 + .05 * low], [.12, .9], [.3, 1.03], [.42, 1]]) + .15 * flat, at(m, [[0, 1 - .07 * low], [.12, 1.13], [.3, .96], [.42, 1]]) - .17 * flat);
+      mark.style.opacity = at(m, [[.04, 0], [.1, 1], [.5, 1], [.6, 0]]); mark.style.transform = `translate(${n(X + 62)}px,${n(Y - 236)}px) rotate(14deg) scale(${at(m, [[.04, .2], [.24, 1, back]]).toFixed(3)})`;
+      if (m < .6) dish.innerHTML = bowl(0, Math.min(1, m / .5)); dish.style.opacity = at(m, [[.84, 1], [1.2, 0]]);
+      // 튀어 오른 자리마다 먼지와 그림자
+      const floor = s => Y + (to.y - Y) * at(s, [[.76, 0], [2.05, 1, glide]]), across = s => X + (to.x - X) * at(s, [[.76, 0], [2.05, 1, glide]]);
+      dash.innerHTML = [.78, 1.19].map(b => { const v = (m - b) / .4, z = Math.pow(to.k, (Y - floor(b)) / (Y - to.y)); return v < 0 || v > 1 ? '' : [-1, 1].map(d => `<circle cx="${n(across(b) + d * (40 + 34 * outs(v)) * z)}" cy="${n(floor(b) - 4 - 10 * v)}" r="${n((5 + 7 * v) * z)}" fill="#fff" opacity="${(.7 * (1 - v)).toFixed(2)}"/>`).join(''); }).join('')
+        + (m > .7 && m < 1.8 ? `<ellipse cx="${n(x)}" cy="${n(ground + 2)}" rx="${n((52 - h * .25) * k)}" ry="${n(5 * k)}" fill="#5a3c00" opacity="${(.16 * at(m, [[.7, 0], [.78, 1], [1.6, 1], [1.8, 0]])).toFixed(3)}"/>` : '');
+      if (m > .9) document.body.classList.add('leaping');
+      $leap.style.clipPath = m > 1.83 ? `inset(0 0 ${H - to.bottom}px)` : '';
+      end.sky.style.transform = `translateY(${n(-(H - to.band) * at(m, [[1.02, 0], [1.98, 1, u => u < .5 ? 4 * u * u * u : 1 - 4 * (1 - u) ** 3]]))}px)`;
+    }
+    requestAnimationFrame(frame);
+  }
+  function finish() {
+    if (over || !end) { skip = true; return; }
+    over = true; $splash.remove(); $leap.remove(); document.body.classList.remove('opening', 'leaping'); end.small.classList.add('landed');
+  }
+  $splash.onclick = finish; // 누르면 바로 건너뛴다
+  setTimeout(() => { const p = $splash.querySelector('p'); if (p) p.textContent = '연결이 늦어지고 있습니다. 인터넷을 확인하고 앱을 다시 열어 주세요.'; }, 12000);
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if (calm) { frame(began); over = true; } else requestAnimationFrame(frame);
+  return () => {
+    const small = document.querySelector('h1 .pig'), r = small.getBoundingClientRect(), k = r.width / PW;
+    to = { k, x: r.left + r.width / 2, y: r.top + PH * k, bottom: r.bottom, band: document.querySelector('header').offsetHeight };
+    end = { small, sky: $splash.querySelector('i') };
+    if (calm) over = false;
+    if (calm || skip) return finish();
+    $splash.querySelector('p').remove();
+    go = Math.max(performance.now(), began + EAT); setTimeout(finish, go - performance.now() + TOTAL + 400);
+  };
+})();
 </script>
 <header><div class="in">
   <h1><i id="peek"></i>가계부<button id="gear" aria-label="설정" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" fill-rule="evenodd"><path d="M10.3 4.8L10.6 2.1L13.4 2.1L13.7 4.8L15.9 5.7L18.0 4.0L20.0 6.0L18.3 8.1L19.2 10.3L21.9 10.6L21.9 13.4L19.2 13.7L18.3 15.9L20.0 18.0L18.0 20.0L15.9 18.3L13.7 19.2L13.4 21.9L10.6 21.9L10.3 19.2L8.1 18.3L6.0 20.0L4.0 18.0L5.7 15.9L4.8 13.7L2.1 13.4L2.1 10.6L4.8 10.3L5.7 8.1L4.0 6.0L6.0 4.0L8.1 5.7ZM12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8Z"/></svg></button><button id="swiss" aria-label="스위스 여행 저축 현황" hidden><span class="swissFlag"></span></button></h1>
@@ -426,29 +498,9 @@ function gate(html) {
   $('gate').innerHTML = html; $('gate').hidden = false;
   document.querySelector('main').hidden = document.querySelector('nav').hidden = true;
 }
-// 여는 화면을 끝낸다. 한 번만 일어나고, 돼지가 뛰는 동안에도 앱은 바로 누를 수 있다
+// 여는 화면을 한 번만 끝낸다. 움직임은 본문 맨 위 opening에 있다
 let opened = false;
-function enter() {
-  if (opened) return; opened = true;
-  const done = () => { $('splash').remove(); $('leap').remove(); document.body.classList.remove('opening', 'leaping'); };
-  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return done();
-  setTimeout(() => {
-    const small = document.querySelector('h1 .pig'), to = small.getBoundingClientRect(), jump = document.querySelector('#leap>div'), from = jump.getBoundingClientRect(), hop = jump.firstElementChild;
-    const up = new DOMMatrix(getComputedStyle(hop).transform).m42, k = to.width / from.width, time = 950;
-    const x = to.left + to.width / 2 - from.left - from.width / 2, y = to.top + from.height * k - from.bottom, top = to.bottom - from.bottom - 2;
-    hop.style.animation = 'none'; $('splash').style.pointerEvents = 'none'; $('splash').lastElementChild.remove(); document.body.classList.add('leaping');
-    const play = (el, steps, more) => el.animate(steps, { duration: time, fill: 'both', ...more });
-    play(jump, [
-      { transform: `translateY(${up}px)`, easing: 'ease-in' },
-      { transform: 'scale(1.16,.8)', offset: .2, easing: 'cubic-bezier(.2,.7,.5,1)' },
-      { transform: `translate(${x * .8}px,${top}px) rotate(-14deg) scale(${k * 1.25})`, offset: .74, easing: 'cubic-bezier(.5,0,.9,.6)' },
-      { transform: `translate(${x}px,${y}px) scale(${k})` }]);
-    const cut = `inset(0 0 ${innerHeight - to.bottom}px)`; // 꼭대기에 오르면 띠 아래로는 안 보이게 해서, 띠 안으로 쏙 들어간다
-    play($('leap'), [{ clipPath: 'inset(0)' }, { clipPath: 'inset(0)', offset: .74 }, { clipPath: cut, offset: .74 }, { clipPath: cut }]);
-    play($('splash').firstElementChild, [{ height: innerHeight + 'px' }, { height: document.querySelector('header').offsetHeight + 'px' }], { delay: time * .3, duration: time * .5, easing: 'cubic-bezier(.5,0,.2,1)' });
-    setTimeout(() => { done(); small.classList.add('landed'); }, time);
-  }, Math.max(0, 750 - performance.now() + openedAt));
-}
+const enter = () => { if (!opened) { opened = true; opening(); } };
 function showLogin(problem = '') {
   enter();
   const inApp = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV/i.test(navigator.userAgent);
